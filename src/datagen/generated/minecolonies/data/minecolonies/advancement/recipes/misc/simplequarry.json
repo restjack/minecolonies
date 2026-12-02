@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:simplequarry"
+        "recipe": "minecolonies:simplequarry"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

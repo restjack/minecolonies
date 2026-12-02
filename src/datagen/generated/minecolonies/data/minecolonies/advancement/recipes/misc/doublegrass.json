@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:doublegrass"
+        "recipe": "minecolonies:doublegrass"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -39,7 +39,7 @@ public class RenderFishHook extends EntityRenderer<NewBobberEntity, FishingHookR
     {
         poseStack.pushPose();
         poseStack.scale(0.5F, 0.5F, 0.5F);
-        poseStack.rotate(camera.orientation);
+        poseStack.mulPose(camera.orientation);
         collector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, buffer) -> {
             vertex(buffer, pose, state.lightCoords, 0.0F, 0, 0, 1);
             vertex(buffer, pose, state.lightCoords, 1.0F, 0, 1, 1);
@@ -48,7 +48,7 @@ public class RenderFishHook extends EntityRenderer<NewBobberEntity, FishingHookR
         });
         poseStack.popPose();
 
-        final float width = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
+        final float width = Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth;
         collector.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, buffer) -> {
             for (int i = 0; i < 16; i++)
             {

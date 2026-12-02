@@ -2,15 +2,21 @@
   "processors": [
     {
       "blocks": [
-        "structurize:blocksubstitution",
-        "minecolonies:blockwaypoint"
+        {
+          "Name": "structurize:blocksubstitution"
+        },
+        {
+          "Name": "minecolonies:blockwaypoint"
+        }
       ],
       "processor_type": "minecraft:block_ignore"
     },
     {
       "rules": [
         {
-          "output_state": "minecraft:sand",
+          "output_state": {
+            "Name": "minecraft:sand"
+          },
           "input_predicate": {
             "block": "structurize:blocksolidsubstitution",
             "predicate_type": "minecraft:block_match"
@@ -20,7 +26,9 @@
           }
         },
         {
-          "output_state": "minecraft:water",
+          "output_state": {
+            "Name": "minecraft:water"
+          },
           "input_predicate": {
             "block": "structurize:blockfluidsubstitution",
             "predicate_type": "minecraft:block_match"

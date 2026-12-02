@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:baked_bread_smoking"
+        "recipe": "minecolonies:baked_bread_smoking"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

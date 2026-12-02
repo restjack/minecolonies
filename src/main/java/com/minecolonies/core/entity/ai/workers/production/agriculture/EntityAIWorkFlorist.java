@@ -19,7 +19,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -140,7 +139,7 @@ public class EntityAIWorkFlorist extends AbstractEntityAIInteract<JobFlorist, Bu
     protected void updateRenderMetaData()
     {
         worker.setRenderMetadata(
-          (InventoryUtils.hasItemInItemHandler(worker.getItemHandlerCitizen(), stack -> stack.is(BlockItemTags.FLOWERS.item())) ? RENDER_META_FLOWERS : "")
+          (InventoryUtils.hasItemInItemHandler(worker.getItemHandlerCitizen(), stack -> stack.is(ItemTags.FLOWERS)) ? RENDER_META_FLOWERS : "")
             + (getState() == IDLE ? "" : RENDER_META_WORKING));
     }
 
@@ -406,7 +405,7 @@ public class EntityAIWorkFlorist extends AbstractEntityAIInteract<JobFlorist, Bu
         List<ItemStack> drops = Block.getDrops(state, world, pos, null, worker, worker.getMainHandItem());
         for (ItemStack drop : drops) 
         {
-            if (drop.is(BlockItemTags.FLOWERS.item())) 
+            if (drop.is(ItemTags.FLOWERS)) 
             { 
                 flowerDrops.add(drop.getItem().getDescriptionId());
             }

@@ -354,11 +354,11 @@ public class WindowMainPage extends AbstractWindowTownHall
         Minecraft.getInstance().setScreenAndShow(new ConfirmLinkScreen((check) -> {
             if (check)
             {
-                com.mojang.blaze3d.Blaze3D.openUri(java.net.URI.create("https://www.patreon.com/Minecolonies"));
+                Util.getPlatform().openUri("https://www.patreon.com/Minecolonies");
             }
 
             Minecraft.getInstance().setScreenAndShow(this.screen);
-        }, java.net.URI.create("https://www.patreon.com/Minecolonies"), true));
+        }, "https://www.patreon.com/Minecolonies", true));
     }
 
     @Override

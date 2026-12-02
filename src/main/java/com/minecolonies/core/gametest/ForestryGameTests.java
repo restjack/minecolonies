@@ -159,12 +159,6 @@ public final class ForestryGameTests
         TESTS.put("forestry_walk_home_bounded", helper -> walkHomeBounded(helper, true));
         TESTS.put("forestry_walk_home_hut_saplings", helper -> walkHomeBounded(helper, false));
 
-        TREECHOP_TESTS.put("forestry_treechop_veto_throw", helper -> TreeChopGuardGameTests.test(helper, "throw"));
-        TREECHOP_TESTS.put("forestry_treechop_veto_reload", helper -> TreeChopGuardGameTests.workerTest(helper, true));
-        TREECHOP_TESTS.put("forestry_treechop_veto_worker", TreeChopGuardGameTests::workerTest);
-        TREECHOP_TESTS.put("forestry_treechop_veto_early", helper -> TreeChopGuardGameTests.test(helper, "early"));
-        TREECHOP_TESTS.put("forestry_treechop_veto_late", helper -> TreeChopGuardGameTests.test(helper, "late"));
-        TREECHOP_TESTS.put("forestry_treechop_veto_mismatch", helper -> TreeChopGuardGameTests.test(helper, "mismatch"));
         TREECHOP_TESTS.put("forestry_treechop_fell", ForestryGameTests::treeChopFell);
         TREECHOP_TESTS.put("forestry_treechop_half_chopped", ForestryGameTests::treeChopHalfChopped);
         TREECHOP_TESTS.put("forestry_treechop_disabled_fallback", ForestryGameTests::treeChopDisabledFallback);
@@ -1145,7 +1139,7 @@ public final class ForestryGameTests
         final BeehiveBlockEntity hive = (BeehiveBlockEntity) level.getBlockEntity(nest);
         for (int i = 0; i < 2; i++)
         {
-            final Bee bee = net.minecraft.world.entity.EntityTypes.BEE.create(level, EntitySpawnReason.TRIGGERED);
+            final Bee bee = net.minecraft.world.entity.EntityType.BEE.create(level, EntitySpawnReason.TRIGGERED);
             helper.assertTrue(bee != null, "no bee");
             bee.setPos(Vec3.atCenterOf(nest));
             // They stay in the nest for the whole test: a bee only leaves on its own after its minimum time inside.
@@ -2075,8 +2069,7 @@ public final class ForestryGameTests
         }
         level.setChunkForced(base.getX() >> 4, base.getZ() >> 4, true);
         level.setBlockAndUpdate(base, Blocks.CRIMSON_FUNGUS.defaultBlockState());
-        ((net.minecraft.world.level.block.NetherFungusBlock) Blocks.CRIMSON_FUNGUS).performBonemeal(level, RandomSource.create(7L), base, level.getBlockState(base),
-          net.minecraft.world.level.block.BonemealSource.INTERACTION);
+        ((net.minecraft.world.level.block.NetherFungusBlock) Blocks.CRIMSON_FUNGUS).performBonemeal(level, RandomSource.create(7L), base, level.getBlockState(base));
         helper.assertTrue(TreeFootprint.isTreeBlock(level.getBlockState(base)), "the crimson fungus did not grow: " + level.getBlockState(base));
         final AABB area = new AABB(base).inflate(8, 0, 8).expandTowards(0, 30, 0);
 

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:baked_pumpkin_pie"
+        "recipe": "minecolonies:baked_pumpkin_pie"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

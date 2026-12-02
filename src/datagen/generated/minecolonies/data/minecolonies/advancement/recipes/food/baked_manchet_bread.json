@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:baked_manchet_bread"
+        "recipe": "minecolonies:baked_manchet_bread"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

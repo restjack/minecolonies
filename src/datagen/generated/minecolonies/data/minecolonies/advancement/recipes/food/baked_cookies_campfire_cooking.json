@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:baked_cookies_campfire_cooking"
+        "recipe": "minecolonies:baked_cookies_campfire_cooking"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

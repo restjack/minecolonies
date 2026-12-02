@@ -44,7 +44,7 @@
           "name": "minecraft:diamond"
         }
       ],
-      "rolls": 1
+      "rolls": 1.0
     }
   ],
   "random_sequence": "minecolonies:recipes/iron/gravel"

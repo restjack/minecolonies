@@ -1,4 +1,13 @@
 package com.minecolonies.core.generation.defaults;
+import com.minecolonies.api.blocks.ModBlocks;
+import com.minecolonies.api.items.ModItems;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.registries.datamaps.builtin.Compostable;
+import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentInitializers;
@@ -20,9 +29,52 @@ public class DefaultDataMapsProvider extends DataMapProvider
     @Override
     protected void gather(@NotNull final HolderLookup.Provider provider)
     {
-        // MC 26.3: NeoForge dropped its compostables data map; MineColonies' compost values are the vanilla
-        // COMPOSTABLE item component now, see ModCompostablesInitializer.
         bindDefaultComponentsForDatagen(provider);
+        generateCompostables();
+    }
+
+    /**
+     * Port 26.1.2: NeoForge 26.1.2 still has the compostables data map (26.3 dropped it), so this is 1.21's datagen again.
+     */
+    private void generateCompostables()
+    {
+        final Builder<Compostable, Item> builder = builder(NeoForgeDataMaps.COMPOSTABLES);
+
+        // these items aren't registered in "getAllFoods"
+        registerCompostItemFromNutrition(builder, ModItems.milkyBread.asItem(), 6f);
+        registerCompostItemFromNutrition(builder, ModItems.sugaryBread.asItem(), 6f);
+        registerCompostItemFromNutrition(builder, ModItems.goldenBread.asItem(), 6f);
+        registerCompostItemFromNutrition(builder, ModItems.chorusBread.asItem(), 6f);
+
+        for (final Item item : ModItems.getAllIngredients())
+        {
+            registerCompostItemFromNutrition(builder, item, 10f);
+        }
+        for (final Item item : ModItems.getAllFoods())
+        {
+            registerCompostItemFromNutrition(builder, item, 6f);
+        }
+
+        builder.add(ModItems.mistletoe.builtInRegistryHolder(), new Compostable(0.5f), false);
+
+        for (final Block block : ModBlocks.getCrops())
+        {
+            builder.add(block.asItem().builtInRegistryHolder(), new Compostable(0.5f), false);
+        }
+        builder.add(ModBlocks.blockCompostedDirt.asItem().builtInRegistryHolder(), new Compostable(1.0f), false);
+    }
+
+    private static void registerCompostItemFromNutrition(final Builder<Compostable, Item> builder, final Item item, final float factor)
+    {
+        final FoodProperties food = new ItemStack(item).get(DataComponents.FOOD);
+        if (food != null)
+        {
+            final float strength = Math.min(1.0f, food.nutrition() / factor);
+            if (strength > 0)
+            {
+                builder.add(item.builtInRegistryHolder(), new Compostable(strength), false);
+            }
+        }
     }
 
     /**

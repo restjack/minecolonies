@@ -1,5 +1,4 @@
 package com.minecolonies.core.entity.ai.workers.guard;
-import net.minecraft.world.item.component.SwingAnimation;
 
 import com.google.common.collect.ImmutableList;
 import com.minecolonies.api.colony.guardtype.registry.ModGuardTypes;
@@ -136,7 +135,7 @@ public class DruidCombatAI extends AttackMoveAI<EntityCitizen>
             user.getNavigation().stop();
         }
 
-        user.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+        user.swing(InteractionHand.MAIN_HAND);
 
         final int level = user.getCitizenData().getCitizenSkillHandler().getLevel(ModGuardTypes.druid.get().getSecondarySkill());
         final int time = user.getCitizenData().getCitizenSkillHandler().getLevel(ModGuardTypes.druid.get().getPrimarySkill()) * 20;
@@ -170,7 +169,7 @@ public class DruidCombatAI extends AttackMoveAI<EntityCitizen>
             InventoryUtils.removeStackFromItemHandler(user.getCitizenData().getInventory(), new ItemStack(ModItems.magicpotion, 1), 1);
         }
 
-        this.instantEffect = effect.value().isInstantaneous();
+        this.instantEffect = effect.value().isInstantenous();
 
         user.setItemInHand(InteractionHand.MAIN_HAND, stack);
 

@@ -2,26 +2,29 @@
   "type": "minecraft:chest",
   "pools": [
     {
+      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:random_chance",
-            "chance": 0.01
-          },
-          "modifier": [
+          "conditions": [
             {
-              "type": "minecraft:set_components",
+              "chance": 0.01,
+              "condition": "minecraft:random_chance"
+            }
+          ],
+          "functions": [
+            {
               "components": {
                 "minecolonies:supplies": {
                   "Placement": true,
                   "randkey": -1,
                   "sawstory": false
                 }
-              }
+              },
+              "function": "minecraft:set_components"
             },
             {
-              "type": "minecraft:set_name",
+              "function": "minecraft:set_name",
               "name": {
                 "translate": "item.minecolonies.supply.free",
                 "with": [
@@ -35,18 +38,23 @@
         },
         {
           "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:random_chance",
-            "chance": 0.1
-          },
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": 4
-          },
+          "conditions": [
+            {
+              "chance": 0.1,
+              "condition": "minecraft:random_chance"
+            }
+          ],
+          "functions": [
+            {
+              "add": false,
+              "count": 4.0,
+              "function": "minecraft:set_count"
+            }
+          ],
           "name": "minecolonies:scroll_buff"
         }
       ],
-      "rolls": 1
+      "rolls": 1.0
     }
   ],
   "random_sequence": "minecolonies:chests/supplycamp"

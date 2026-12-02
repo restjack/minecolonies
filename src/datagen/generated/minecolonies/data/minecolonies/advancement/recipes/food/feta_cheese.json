@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:feta_cheese"
+        "recipe": "minecolonies:feta_cheese"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

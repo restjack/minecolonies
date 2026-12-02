@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutdyer"
+        "recipe": "minecolonies:blockhutdyer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

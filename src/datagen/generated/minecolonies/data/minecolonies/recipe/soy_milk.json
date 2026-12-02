@@ -1,5 +1,6 @@
 {
   "type": "minecolonies:zero_waste",
+  "category": "misc",
   "ingredients": [
     "minecolonies:large_water_bottle",
     "minecolonies:soybean"

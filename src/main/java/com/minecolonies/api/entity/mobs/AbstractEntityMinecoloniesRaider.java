@@ -163,7 +163,7 @@ public abstract class AbstractEntityMinecoloniesRaider extends AbstractEntityMin
         super(type, world, textureCount);
         this.setPersistenceRequired();
         this.xpReward = BARBARIAN_EXP_DROP;
-        this.setPermanentlyInvulnerable(true);
+        this.setInvulnerable(true);
         RaiderMobUtils.setEquipment(this);
     }
 
@@ -270,6 +270,7 @@ public abstract class AbstractEntityMinecoloniesRaider extends AbstractEntityMin
             return;
         }
 
+        updateSwingTime();
 
         if (invulTime > 0)
         {
@@ -277,7 +278,7 @@ public abstract class AbstractEntityMinecoloniesRaider extends AbstractEntityMin
         }
         else
         {
-            this.setPermanentlyInvulnerable(false);
+            this.setInvulnerable(false);
         }
 
         if (collisionCounter > 0)

@@ -1,5 +1,4 @@
 package com.minecolonies.core.economy;
-import net.minecraft.util.Prediction;
 
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.IColonyManager;
@@ -206,7 +205,7 @@ public final class EconomyManager
     {
         if (!player.getInventory().add(stack))
         {
-            player.drop(stack, false, Prediction.SERVER_ONLY);
+            player.drop(stack, false);
         }
     }
 

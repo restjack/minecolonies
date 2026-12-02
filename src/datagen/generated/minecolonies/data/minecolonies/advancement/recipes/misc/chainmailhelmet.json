@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:chainmailhelmet"
+        "recipe": "minecolonies:chainmailhelmet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

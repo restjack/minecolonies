@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:barrel_block"
+        "recipe": "minecolonies:barrel_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -103,9 +103,9 @@ public class DruidPotionEntity extends ThrownSplashPotion
                                 final MobEffect effect = effectinstance.getEffect().value();
                                 if (entitySelectionPredicate == null || entitySelectionPredicate.test(livingentity, effect))
                                 {
-                                    if (effect.isInstantaneous())
+                                    if (effect.isInstantenous())
                                     {
-                                        effect.applyInstantaneousEffect(level, this, this.getOwner(), livingentity, effectinstance.getAmplifier(), d1);
+                                        effect.applyInstantenousEffect(level, this, this.getOwner(), livingentity, effectinstance.getAmplifier(), d1);
                                     }
                                     else
                                     {

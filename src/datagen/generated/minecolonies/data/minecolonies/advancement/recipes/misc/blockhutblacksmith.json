@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutblacksmith"
+        "recipe": "minecolonies:blockhutblacksmith"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutconcretemixer"
+        "recipe": "minecolonies:blockhutconcretemixer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

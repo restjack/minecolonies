@@ -1,5 +1,4 @@
 package com.minecolonies.core.entity.mobs;
-import net.minecraft.world.item.component.SwingAnimation;
 
 import net.minecraft.world.entity.EntitySpawnReason;
 
@@ -419,7 +418,7 @@ public class EntityMercenary extends AbstractFastMinecoloniesEntity implements N
             {
                 entityIn.hurtServer(serverLevel, entityIn.level().damageSources().source(DamageSourceKeys.SLAP, this), 1.0f);
             }
-            this.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, false);
+            this.swing(InteractionHand.OFF_HAND);
         }
 
         if (slapTimer == 0 && entityIn instanceof EntityCitizen && colony != null && ((EntityCitizen) entityIn).isActive())
@@ -429,7 +428,7 @@ public class EntityMercenary extends AbstractFastMinecoloniesEntity implements N
             final ItemStack stack = handler.extractItem(rand.nextInt(handler.getSlots()), 5, false);
             if (!ItemStackUtils.isEmpty(stack))
             {
-                this.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, false);
+                this.swing(InteractionHand.OFF_HAND);
                 MessageUtils.format(MESSAGE_INFO_COLONY_MERCENARY_STEAL_CITIZEN, entityIn.getName().getString(), stack.getHoverName().getString()).sendTo(colony).forAllPlayers();
             }
         }
@@ -474,6 +473,7 @@ public class EntityMercenary extends AbstractFastMinecoloniesEntity implements N
         {
             slapTimer--;
         }
+        updateSwingTime();
         super.aiStep();
     }
 

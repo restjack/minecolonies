@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutchickenherder"
+        "recipe": "minecolonies:blockhutchickenherder"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

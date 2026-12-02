@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhuttownhall"
+        "recipe": "minecolonies:blockhuttownhall"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

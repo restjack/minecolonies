@@ -1,5 +1,4 @@
 package com.minecolonies.core.entity.ai.workers.production.agriculture;
-import net.minecraft.world.item.component.SwingAnimation;
 
 import com.google.common.reflect.TypeToken;
 import com.minecolonies.api.colony.interactionhandling.ChatPriority;
@@ -22,7 +21,6 @@ import com.minecolonies.core.util.citizenutils.CitizenItemUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -368,7 +366,7 @@ public class EntityAIWorkBeekeeper extends AbstractEntityAIInteract<JobBeekeeper
             return getState();
         }
 
-        worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+        worker.swing(InteractionHand.MAIN_HAND);
         final ItemStack itemStack = worker.getMainHandItem();
         if (!building.getHarvestTypes().equals(BuildingBeekeeper.HONEY) && ModEquipmentTypes.shears.get().checkIsEquipment(itemStack))
         {
@@ -493,7 +491,7 @@ public class EntityAIWorkBeekeeper extends AbstractEntityAIInteract<JobBeekeeper
             if (!animal.isInLove() && walkingToAnimal(animal))
             {
                 animal.setInLove(null);
-                worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+                worker.swing(InteractionHand.MAIN_HAND);
                 InventoryUtils.reduceStackInItemHandler(worker.getInventoryCitizen(), worker.getMainHandItem());
             }
         }
@@ -560,7 +558,7 @@ public class EntityAIWorkBeekeeper extends AbstractEntityAIInteract<JobBeekeeper
      */
     public boolean equipBreedItem(final InteractionHand hand)
     {
-        if (checkIfRequestForTagExistOrCreateAsync(BlockItemTags.FLOWERS.item(), NUM_OF_FLOWERS_TO_BREED))
+        if (checkIfRequestForTagExistOrCreateAsync(ItemTags.FLOWERS, NUM_OF_FLOWERS_TO_BREED))
         {
             ItemListModule flowersModule = building.getModuleMatching(ItemListModule.class, m -> m.getId().equals(BUILDING_FLOWER_LIST));
             CitizenItemUtils

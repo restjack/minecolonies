@@ -87,10 +87,6 @@ public record ColonyIsolationEnvironment(String test) implements TestEnvironment
                 // Also restore after framework timeouts or failures outside guarded fixture callbacks.
                 com.minecolonies.api.IMinecoloniesAPI.getInstance().setCitizenLeisureProvider(saveData.leisureProvider());
                 NavLifecycleGameTests.clear();
-                if (com.minecolonies.api.compatibility.Compatibility.treeChop.isPresent())
-                {
-                    TreeChopGuardGameTests.clear();
-                }
                 com.minecolonies.api.compatibility.Compatibility.treeChop.setEnabled(saveData.compatibilityEnabled());
                 com.minecolonies.core.MineColonies.getConfig().getServer().lumberjacksUseTreeChop.set(saveData.foresterEnabled());
             }

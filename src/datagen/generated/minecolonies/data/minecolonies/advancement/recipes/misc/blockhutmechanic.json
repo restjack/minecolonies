@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutmechanic"
+        "recipe": "minecolonies:blockhutmechanic"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

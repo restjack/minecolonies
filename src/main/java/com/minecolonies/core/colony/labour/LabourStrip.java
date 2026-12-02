@@ -1,18 +1,16 @@
 package com.minecolonies.core.colony.labour;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.component.BlockTransformer;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.BlockTransformers;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.common.ItemAbilities;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Stripping a log the way an axe does: the axe's own block transformer (its {@code block_transformer} component, data driven) says what the log at a position
+ * Stripping a log the way an axe does: the axe's strip action (vanilla table plus NeoForge's strippables data map) says what the log at a position
  * becomes, so the species and the axis are the game's, not a name guess. Nothing here changes the world; the session sets the block and wears the axe.
  */
 public final class LabourStrip
@@ -32,58 +30,40 @@ public final class LabourStrip
     }
 
     /**
-     * @return the world's standard axe transformer (what planning assumes), or null when the registry has none.
+     * @return the standard axe (what planning assumes).
      */
-    @Nullable
-    public static Holder<BlockTransformer> standardAxe(final ServerLevel level)
+    public static ItemStack standardAxe(final ServerLevel level)
     {
-        try
-        {
-            return level.registryAccess().lookupOrThrow(Registries.BLOCK_TRANSFORMER).get(BlockTransformers.AXE).orElse(null);
-        }
-        catch (final RuntimeException e)
-        {
-            return null;
-        }
+        return new ItemStack(Items.IRON_AXE);
     }
 
     /**
-     * @return the transformer the tool uses on blocks, or null (not an axe of this kind).
+     * @return the tool if it can strip logs, or null (not an axe of this kind).
      */
     @Nullable
-    public static Holder<BlockTransformer> of(final ItemStack tool)
+    public static ItemStack of(final ItemStack tool)
     {
-        return tool.isEmpty() ? null : tool.get(DataComponents.BLOCK_TRANSFORMER);
+        return tool.isEmpty() || !tool.canPerformAction(ItemAbilities.AXE_STRIP) ? null : tool;
     }
 
     /**
-     * @param level       the level.
-     * @param pos         the block.
-     * @param transformer the transformer.
-     * @return what the transformer turns the block into (a different block), or null.
+     * @param level the level.
+     * @param pos   the block.
+     * @param tool  the stripping tool.
+     * @return what the tool turns the block into (a different block), or null.
      */
     @Nullable
-    public static Result stripped(final ServerLevel level, final BlockPos pos, @Nullable final Holder<BlockTransformer> transformer)
+    public static Result stripped(final ServerLevel level, final BlockPos pos, @Nullable final ItemStack tool)
     {
-        if (transformer == null || !level.isLoaded(pos))
+        if (tool == null || !level.isLoaded(pos))
         {
             return null;
         }
         final BlockState current = level.getBlockState(pos);
-        try
+        final BlockState next = AxeItem.getAxeStrippingState(current);
+        if (next != null && !next.isAir() && next.getBlock() != current.getBlock())
         {
-            for (final BlockTransformer.BlockTransformData data : transformer.value().transforms())
-            {
-                final BlockState next = data.blockStateProvider().value().getOptionalState(level, level.getRandom(), pos);
-                if (next != null && !next.isAir() && next.getBlock() != current.getBlock())
-                {
-                    return new Result(next, Math.max(0, data.itemDamagePerUse()));
-                }
-            }
-        }
-        catch (final RuntimeException e)
-        {
-            return null;
+            return new Result(next, 1);
         }
         return null;
     }

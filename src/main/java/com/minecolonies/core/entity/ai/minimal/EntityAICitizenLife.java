@@ -17,7 +17,6 @@ import com.minecolonies.api.util.constant.SchematicTagConstants;
 import com.minecolonies.core.colony.buildings.modules.BuildingModules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.component.SwingAnimation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -160,7 +159,7 @@ public class EntityAICitizenLife implements IStateAI
             }
             lineAt = now;
             citizen.getLookControl().setLookAt(nearest, 30.0F, 30.0F);
-            citizen.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+            citizen.swing(InteractionHand.MAIN_HAND, false);
             life.say(life.morningLine());
         }
         if (now - lineAt >= CitizenLife.GREET_LINGER)

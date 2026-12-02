@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutplantation"
+        "recipe": "minecolonies:blockhutplantation"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

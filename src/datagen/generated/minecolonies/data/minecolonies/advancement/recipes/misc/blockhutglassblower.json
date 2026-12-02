@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutglassblower"
+        "recipe": "minecolonies:blockhutglassblower"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

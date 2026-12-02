@@ -9,7 +9,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
@@ -114,7 +114,7 @@ public class SpearEntity extends ThrownTrident implements ICustomAttackSound
         this.dealtDamage = true;
         if (damaged)
         {
-            if (targetEntity.getType() == EntityTypes.ENDERMAN)
+            if (targetEntity.getType() == EntityType.ENDERMAN)
             {
                 return;
             }

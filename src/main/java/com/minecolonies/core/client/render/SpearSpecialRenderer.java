@@ -38,16 +38,12 @@ public class SpearSpecialRenderer implements NoDataSpecialModelRenderer
                        final boolean hasFoil,
                        final int outlineColor)
     {
-        // MC 26.3: RenderTypes.entityGlint() is gone; foil renders in one pass with entitySolidGlint (as vanilla's trident).
+        collector.order(0).submitModel(this.model, Unit.INSTANCE, poseStack, TEXTURE,
+            lightCoords, overlayCoords, outlineColor, null);
         if (hasFoil)
         {
-            collector.order(0).submitModel(this.model, Unit.INSTANCE, poseStack, RenderTypes.entitySolidGlint(TEXTURE),
-                lightCoords, overlayCoords, outlineColor);
-        }
-        else
-        {
-            collector.order(0).submitModel(this.model, Unit.INSTANCE, poseStack, TEXTURE,
-                lightCoords, overlayCoords, outlineColor);
+            collector.order(1).submitModel(this.model, Unit.INSTANCE, poseStack, RenderTypes.entityGlint(),
+                lightCoords, overlayCoords, outlineColor, null);
         }
     }
 

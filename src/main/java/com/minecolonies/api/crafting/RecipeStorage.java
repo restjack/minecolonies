@@ -687,7 +687,7 @@ public class RecipeStorage implements IRecipeStorage
             return null;
         }
 
-        final Entity contextEntity = context.contextMap().get(LootContextParams.THIS_ENTITY);
+        final Entity contextEntity = context.contextMap().getOptional(LootContextParams.THIS_ENTITY);
         final AbstractEntityCitizen citizen = contextEntity instanceof AbstractEntityCitizen entityCitizen
                 ? entityCitizen
                 : null;

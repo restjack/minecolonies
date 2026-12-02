@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:large_water_bottle"
+        "recipe": "minecolonies:large_water_bottle"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

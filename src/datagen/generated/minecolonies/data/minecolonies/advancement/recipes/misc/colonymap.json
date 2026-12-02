@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:colonymap"
+        "recipe": "minecolonies:colonymap"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutcombatacademy"
+        "recipe": "minecolonies:blockhutcombatacademy"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

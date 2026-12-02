@@ -67,7 +67,7 @@ public class ItemFood extends Item implements IMinecoloniesFoodItem
             nonnulllist.add(ingredient.getItemStack());
             qty++;
         }
-        return Optional.of(new BundleTooltip(new BundleContents(nonnulllist.stream().map(ItemStackTemplate::fromStack).toList())));
+        return Optional.of(new BundleTooltip(new BundleContents(nonnulllist.stream().map(ItemStackTemplate::fromNonEmptyStack).toList())));
     }
     @Override
     public int getUseDuration(final ItemStack stack, final LivingEntity entity)

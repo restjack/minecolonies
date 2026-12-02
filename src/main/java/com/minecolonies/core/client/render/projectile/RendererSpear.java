@@ -39,30 +39,28 @@ public class RendererSpear extends EntityRenderer<ThrownTrident, ThrownTridentRe
                        @NotNull final CameraRenderState camera)
     {
         stack.pushPose();
-        stack.rotate(Axis.YP.rotationDegrees(state.yRot - 90.0F));
-        stack.rotate(Axis.ZP.rotationDegrees(state.xRot + 90.0F));
-        // MC 26.3: RenderTypes.entityGlint() is gone; like vanilla's trident, foil renders in one pass with entitySolidGlint.
+        stack.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
+        stack.mulPose(Axis.ZP.rotationDegrees(state.xRot + 90.0F));
+        collector.order(0).submitModel(
+            this.model,
+            Unit.INSTANCE,
+            stack,
+            this.texture,
+            state.lightCoords,
+            OverlayTexture.NO_OVERLAY,
+            state.outlineColor,
+            null);
         if (state.isFoil)
         {
-            collector.order(0).submitModel(
+            collector.order(1).submitModel(
                 this.model,
                 Unit.INSTANCE,
                 stack,
-                RenderTypes.entitySolidGlint(this.texture),
+                RenderTypes.entityGlint(),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
-                state.outlineColor);
-        }
-        else
-        {
-            collector.order(0).submitModel(
-                this.model,
-                Unit.INSTANCE,
-                stack,
-                this.texture,
-                state.lightCoords,
-                OverlayTexture.NO_OVERLAY,
-                state.outlineColor);
+                state.outlineColor,
+                null);
         }
         stack.popPose();
         super.submit(state, stack, collector, camera);

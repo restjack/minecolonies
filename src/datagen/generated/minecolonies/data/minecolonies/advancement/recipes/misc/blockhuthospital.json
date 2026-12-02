@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhuthospital"
+        "recipe": "minecolonies:blockhuthospital"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

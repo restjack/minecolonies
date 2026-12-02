@@ -1,6 +1,7 @@
 {
   "pools": [
     {
+      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:empty",
@@ -27,7 +28,7 @@
           "weight": 10
         }
       ],
-      "rolls": 1
+      "rolls": 1.0
     }
   ],
   "random_sequence": "minecolonies:recipes/flint/gravel"

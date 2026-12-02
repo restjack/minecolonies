@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:soy_corn_chowder"
+        "recipe": "minecolonies:soy_corn_chowder"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

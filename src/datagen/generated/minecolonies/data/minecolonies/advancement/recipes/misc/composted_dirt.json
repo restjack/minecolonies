@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:composted_dirt"
+        "recipe": "minecolonies:composted_dirt"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

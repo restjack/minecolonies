@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "key": {
     "B": "minecraft:bow",
     "C": "minecraft:iron_sword",

@@ -140,8 +140,6 @@ public class ItemNbtCalculator implements DataProvider
             typesToRemove.add(DataComponents.USE_EFFECTS);
             typesToRemove.add(DataComponents.BREAK_SOUND);
             typesToRemove.add(DataComponents.TOOLTIP_DISPLAY);
-            typesToRemove.add(DataComponents.ATTACK_ANIMATION);
-            typesToRemove.add(DataComponents.INTERACT_ANIMATION);
             typesToRemove.add(DataComponents.ITEM_MODEL);
             typesToRemove.add(DataComponents.ITEM_NAME);
             ModDataComponents.REGISTRY.getEntries().forEach(t -> typesToRemove.add(t.get()));
@@ -219,7 +217,7 @@ public class ItemNbtCalculator implements DataProvider
     {
         // ideally we'd use ExistingFileHelper.getManager but sadly that's private :'(
         final List<PackResources> packs = List.of(
-                ServerPacksSource.createVanillaPackSource().fullResources(),
+                ServerPacksSource.createVanillaPackSource(),
                 openModPack("neoforge")
         );
         // we only load tags from vanilla/nf, for simplicity (and because that's all we need for now)
@@ -236,12 +234,7 @@ public class ItemNbtCalculator implements DataProvider
     public static PackResources openModPack(@NotNull final String modId)
     {
         final PackLocationInfo location = new PackLocationInfo("mod/" + modId, Component.empty(), PackSource.BUILT_IN, Optional.empty());
-        // MC 26.3: suppliers open by metadata; without overlays the only pack returned is the jar's primary one.
-        final Pack.Metadata metadata = new Pack.Metadata(Component.empty(), PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of());
-        return ResourcePackLoader.createPackForMod(ModList.get().getModFileById(modId))
-                .openResources(location, metadata)
-                .findFirst()
-                .orElseThrow();
+        return ResourcePackLoader.createPackForMod(ModList.get().getModFileById(modId)).openPrimary(location);
     }
 
     private static <T> HolderLookup.Provider loadRegistryTags(
@@ -297,7 +290,7 @@ public class ItemNbtCalculator implements DataProvider
         final RegistryAccess.Frozen loaded = RegistryDataLoader.load(
             resources,
             provider.listRegistries().filter(lookup -> !TAB_DATA_REGISTRIES.contains(lookup.key())).toList(),
-            RegistryDataLoader.WORLD_REGISTRIES.stream().filter(data -> TAB_DATA_REGISTRIES.contains(data.key())).toList(),
+            RegistryDataLoader.WORLDGEN_REGISTRIES.stream().filter(data -> TAB_DATA_REGISTRIES.contains(data.key())).toList(),
             Runnable::run
         ).join();
 

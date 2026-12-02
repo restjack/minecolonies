@@ -13,19 +13,18 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
-import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
-import net.minecraft.world.level.storage.loot.entries.UniformContainerBase;
+import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -84,77 +83,77 @@ public class DefaultNetherWorkerLootProvider extends CustomRecipeAndLootTablePro
     private LootPool.Builder createBlocksPool(final int buildingLevel)
     {
         final LootPool.Builder blocks = new LootPool.Builder()
-                .setRolls(ContextIntProviders.between(3, 10))
-                .setBonusRolls(ContextFloatProviders.between(0.3F, 0.3F));
+                .setRolls(UniformGenerator.between(3, 10))
+                .setBonusRolls(UniformGenerator.between(0.3F, 0.3F));
 
         blocks.add(LootItem.lootTableItem(Items.NETHERRACK)
                 .setWeight(20)
-                .apply(SetItemCountFunction.setCount(ContextIntProviders.between(5, 25))));
+                .apply(SetItemCountFunction.setCount(UniformGenerator.between(5, 25))));
 
         blocks.add(LootItem.lootTableItem(Items.SOUL_SAND)
                 .setWeight(10)
-                .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 7))));
+                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 7))));
 
         blocks.add(LootItem.lootTableItem(Items.SOUL_SOIL)
                 .setWeight(8)
-                .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 5))));
+                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 5))));
 
         blocks.add(LootItem.lootTableItem(Items.GRAVEL)
                 .setWeight(10)
-                .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 10))));
+                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 10))));
 
         blocks.add(LootItem.lootTableItem(Items.NETHER_QUARTZ_ORE)
                 .setWeight(15)
-                .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 4))));
+                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 4))));
 
         if (buildingLevel >= 2)
         {
             blocks.add(LootItem.lootTableItem(Items.GLOWSTONE)
                     .setWeight(5)
-                    .apply(SetItemCountFunction.setCount(ContextIntProviders.between(2, 4))));
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 4))));
 
             blocks.add(LootItem.lootTableItem(Items.NETHER_WART)
                     .setWeight(3)
-                    .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 2))));
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2))));
 
             blocks.add(LootItem.lootTableItem(Items.BROWN_MUSHROOM)
                     .setWeight(10)
-                    .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 2))));
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2))));
 
             blocks.add(LootItem.lootTableItem(Items.RED_MUSHROOM)
                     .setWeight(10)
-                    .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 2))));
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2))));
 
             blocks.add(LootItem.lootTableItem(Items.CRIMSON_NYLIUM)
                     .setWeight(5)
-                    .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 1))));
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 1))));
 
             blocks.add(LootItem.lootTableItem(Items.CRIMSON_FUNGUS)
                     .setWeight(10)
-                    .apply(SetItemCountFunction.setCount(ContextIntProviders.between(0, 1))));
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 1))));
 
             blocks.add(LootItem.lootTableItem(Items.CRIMSON_STEM)
                     .setWeight(5)
-                    .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 3))));
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3))));
         }
 
         if (buildingLevel >= 3)
         {
             blocks.add(LootItem.lootTableItem(Items.BASALT)
                     .setWeight(5)
-                    .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 3))));
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3))));
 
             blocks.add(LootItem.lootTableItem(Items.WARPED_NYLIUM)
                     .setWeight(5)
-                    .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 1))));
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 1))));
 
             blocks.add(LootItem.lootTableItem(Items.WARPED_FUNGUS)
                     .setWeight(10)
-                    .apply(SetItemCountFunction.setCount(ContextIntProviders.between(0, 1))));
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 1))));
 
             blocks.add(LootItem.lootTableItem(Items.WARPED_STEM)
                     .setWeight(5)
-                    .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 3))));
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3))));
 
             blocks.add(LootItem.lootTableItem(Items.OCHRE_FROGLIGHT)
                     .setWeight(2));
@@ -170,18 +169,18 @@ public class DefaultNetherWorkerLootProvider extends CustomRecipeAndLootTablePro
         {
             blocks.add(LootItem.lootTableItem(Items.NETHER_GOLD_ORE)
                     .setWeight(5)
-                    .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 2))));
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2))));
 
             blocks.add(LootItem.lootTableItem(Items.BLACKSTONE)
                     .setWeight(5)
-                    .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 3))));
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3))));
         }
 
         if (buildingLevel >= 5)
         {
             blocks.add(LootItem.lootTableItem(Items.ANCIENT_DEBRIS)
                     .setWeight(1)
-                    .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 2))));
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2))));
         }
 
         return blocks;
@@ -191,31 +190,31 @@ public class DefaultNetherWorkerLootProvider extends CustomRecipeAndLootTablePro
     private LootPool.Builder createMobsPool(final int buildingLevel)
     {
         final LootPool.Builder mobs = new LootPool.Builder()
-                .setRolls(ContextIntProviders.between(2, 6))
-                .setBonusRolls(ContextFloatProviders.between(0.1F, 0.1F));
+                .setRolls(UniformGenerator.between(2, 6))
+                .setBonusRolls(UniformGenerator.between(0.1F, 0.1F));
 
-        mobs.add(createAdventureToken(EntityTypes.ZOMBIFIED_PIGLIN, 5, 5)
+        mobs.add(createAdventureToken(EntityType.ZOMBIFIED_PIGLIN, 5, 5)
                    .setWeight(5500).setQuality(-10));
 
-        mobs.add(createAdventureToken(EntityTypes.MAGMA_CUBE, 3, 4)
+        mobs.add(createAdventureToken(EntityType.MAGMA_CUBE, 3, 4)
                 .setWeight(300).setQuality(10));
 
-        mobs.add(createAdventureToken(EntityTypes.HOGLIN, 3, 5)
+        mobs.add(createAdventureToken(EntityType.HOGLIN, 3, 5)
                 .setWeight(500).setQuality(-1));
 
-        mobs.add(createAdventureToken(EntityTypes.GHAST, 12, 5)
+        mobs.add(createAdventureToken(EntityType.GHAST, 12, 5)
                 .setWeight(300).setQuality(-3));
 
-        mobs.add(createAdventureToken(EntityTypes.ENDERMAN, 7, 5)
+        mobs.add(createAdventureToken(EntityType.ENDERMAN, 7, 5)
                 .setWeight(300).setQuality(-3));
 
-        mobs.add(createAdventureToken(EntityTypes.BLAZE, 5, 10)
+        mobs.add(createAdventureToken(EntityType.BLAZE, 5, 10)
                 .setWeight(100).setQuality(1));
 
         return mobs;
     }
 
-    private UniformContainerBase.Builder<?> createAdventureToken(@NotNull final EntityType<?> mob, final int damage_done, final int xp_gained)
+    private LootPoolSingletonContainer.Builder<?> createAdventureToken(@NotNull final EntityType<?> mob, final int damage_done, final int xp_gained)
     {
         final ItemStack stack = new ItemStack(ModItems.adventureToken);
         new AdventureData(mob, damage_done, xp_gained).writeToItemStack(stack);
@@ -268,7 +267,7 @@ public class DefaultNetherWorkerLootProvider extends CustomRecipeAndLootTablePro
     @Override
     protected List<LootTableProvider.SubProviderEntry> registerTables()
     {
-        return List.of(new LootTableProvider.SubProviderEntry(builder -> () ->
+        return List.of(new LootTableProvider.SubProviderEntry(provider -> builder ->
         {
             for (int i = 0; i < levels.size(); ++i)
             {

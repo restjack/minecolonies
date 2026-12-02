@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:cream_cheese"
+        "recipe": "minecolonies:cream_cheese"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -20,7 +20,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.clock.WorldClocks;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -190,7 +190,7 @@ public final class PathfindingGameTests
 
         Host(final GameTestHelper helper, final BlockPos rel)
         {
-            mob = helper.spawn(EntityTypes.VILLAGER, rel);
+            mob = helper.spawn(EntityType.VILLAGER, rel);
             mob.setNoAi(true);
             final BlockPos abs = helper.absolutePos(rel);
             mob.setPos(abs.getX() + 0.5D, abs.getY(), abs.getZ() + 0.5D);

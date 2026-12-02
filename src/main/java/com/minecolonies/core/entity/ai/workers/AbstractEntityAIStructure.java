@@ -1,5 +1,4 @@
 package com.minecolonies.core.entity.ai.workers;
-import net.minecraft.world.item.component.SwingAnimation;
 
 import com.ldtteam.structurize.blocks.schematic.BlockFluidSubstitution;
 import com.ldtteam.structurize.api.util.Tuple;
@@ -812,7 +811,7 @@ public abstract class AbstractEntityAIStructure<J extends AbstractJobStructure<?
 
         if (!burstActive || burstIndex == 0)
         {
-            worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+            worker.swing(InteractionHand.MAIN_HAND, false);
             worker.queueSound(SoundEvents.BAMBOO_HIT, worker.blockPosition(), 10, 0, 0.5f, 0.1f);
         }
 
@@ -2583,7 +2582,7 @@ public abstract class AbstractEntityAIStructure<J extends AbstractJobStructure<?
 
         if (!mineBlock(blockToMine, workFrom))
         {
-            worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+            worker.swing(InteractionHand.MAIN_HAND, false);
             switch (miningWait)
             {
                 case TOOL:

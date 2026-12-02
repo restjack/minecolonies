@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutarchery"
+        "recipe": "minecolonies:blockhutarchery"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -31,7 +31,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.component.SwingAnimation;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -73,7 +72,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.component.SwingAnimation;
 import org.jetbrains.annotations.NotNull;
 
 import static com.ldtteam.structurize.placement.AbstractBlueprintIterator.NULL_POS;
@@ -2891,7 +2889,7 @@ public class EntityAIStructureBuilder extends AbstractEntityAIStructureWithWorkO
                 finishPosition(planned, lead, true);
                 if (!assistBurst || assistBurstIndex == 0)
                 {
-                    worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+                    worker.swing(InteractionHand.MAIN_HAND, false);
                     worker.queueSound(SoundEvents.BAMBOO_HIT, worker.blockPosition(), 10, 0, 0.5f, 0.1f);
                 }
                 if (assistBurst)
@@ -2943,7 +2941,7 @@ public class EntityAIStructureBuilder extends AbstractEntityAIStructureWithWorkO
         }
         if (!mineBlock(assistMine, workFrom))
         {
-            worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+            worker.swing(InteractionHand.MAIN_HAND, false);
             return getState();
         }
         worker.decreaseSaturationForContinuousAction();

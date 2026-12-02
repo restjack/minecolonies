@@ -1,5 +1,4 @@
 package com.minecolonies.api.util;
-import net.minecraft.util.Prediction;
 import net.minecraft.core.component.DataComponents;
 
 import com.google.common.collect.ImmutableList;
@@ -3165,7 +3164,7 @@ public class InventoryUtils
         final int emptySlot = playerInv.getFreeSlot();
         if (emptySlot == -1) // try full inv first
         {
-            player.drop(itemStack, false, Prediction.SERVER_ONLY);
+            player.drop(itemStack, false);
             return false;
         }
         else

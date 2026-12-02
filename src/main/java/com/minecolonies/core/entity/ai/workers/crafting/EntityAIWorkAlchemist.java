@@ -1,6 +1,5 @@
 package com.minecolonies.core.entity.ai.workers.crafting;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.component.SwingAnimation;
 
 import com.google.common.reflect.TypeToken;
 import com.minecolonies.api.colony.interactionhandling.ChatPriority;
@@ -276,7 +275,7 @@ public class EntityAIWorkAlchemist extends AbstractEntityAICrafting<JobAlchemist
               InventoryUtils.getFirstSlotOfItemHandlerContainingEquipment(worker.getInventoryCitizen(), ModEquipmentTypes.shears.get(), TOOL_LEVEL_WOOD_OR_GOLD, building.getMaxEquipmentLevel());
             CitizenItemUtils.setHeldItem(worker, InteractionHand.MAIN_HAND, slot);
 
-            worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+            worker.swing(InteractionHand.MAIN_HAND, false);
             world.playSound(null,
               walkTo,
               state.getSoundType(world, walkTo, worker).getBreakSound(),

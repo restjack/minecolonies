@@ -5,7 +5,7 @@ import com.minecolonies.api.util.constant.Constants;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.data.tags.KeyTagProvider;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageType;
 import org.jetbrains.annotations.NotNull;
@@ -15,7 +15,7 @@ import java.util.concurrent.CompletableFuture;
 
 
 @SuppressWarnings("unchecked")
-public class DefaultDamageTagsProvider extends TagsProvider<DamageType>
+public class DefaultDamageTagsProvider extends KeyTagProvider<DamageType>
 {
     public DefaultDamageTagsProvider(
       @NotNull final PackOutput output,

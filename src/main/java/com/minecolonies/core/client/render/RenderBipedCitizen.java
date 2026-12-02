@@ -178,7 +178,7 @@ public class RenderBipedCitizen extends MobRenderer<AbstractEntityCitizen, Citiz
         if (speech != null && state.distanceToCameraSq <= SPEECH_RANGE_SQ)
         {
             final double above = state.boundingBoxHeight + (state.isBaby ? 0.2D : 0.0D) + (statusShown ? 0.55D : 0.3D);
-            submitNodeCollector.submitNameTag(poseStack, new Vec3(0, above, 0), 0, speech, !state.isDiscrete, state.lightCoords, camera);
+            submitNodeCollector.submitNameTag(poseStack, new Vec3(0, above, 0), 0, speech, !state.isDiscrete, state.lightCoords, state.distanceToCameraSq, camera);
         }
         if (statusShown)
         {
@@ -186,7 +186,7 @@ public class RenderBipedCitizen extends MobRenderer<AbstractEntityCitizen, Citiz
             // Scale follows 26.3's own name tags (positive x) so the quad faces the camera instead of being culled.
             poseStack.pushPose();
             poseStack.translate(0, state.boundingBoxHeight + (state.isBaby ? 0.5f : 0.8f), 0);
-            poseStack.rotate(camera.orientation);
+            poseStack.mulPose(camera.orientation);
             poseStack.scale(0.025F, -0.025F, 0.025F);
             submitNodeCollector.submitCustomGeometry(poseStack,
                 RenderTypes.worldEntityIcon(citizen.getCitizenDataView().getStatusIcon()),

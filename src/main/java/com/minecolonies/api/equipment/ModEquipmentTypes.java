@@ -6,8 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.Holder;
-import net.minecraft.world.item.component.BlockTransformers;
-import net.minecraft.core.component.BlockTransformer;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.tags.TagKey;
@@ -92,7 +90,7 @@ public class ModEquipmentTypes
 
         shovel = register("shovel",
           builder -> builder.setDisplayName(Component.translatable(ToolTranslationConstants.TOOL_TYPE_SHOVEL))
-                       .setIsEquipment((itemStack, equipmentType) -> isToolOfKind(itemStack, ItemTags.SHOVELS, BlockTransformers.SHOVEL) || Compatibility.isTinkersTool(
+                       .setIsEquipment((itemStack, equipmentType) -> isToolOfKind(itemStack, ItemTags.SHOVELS, ItemAbilities.DEFAULT_SHOVEL_ACTIONS) || Compatibility.isTinkersTool(
                          itemStack,
                          equipmentType))
                        .setEquipmentLevel(ModEquipmentTypes::vanillaToolLevel)
@@ -100,14 +98,14 @@ public class ModEquipmentTypes
 
         axe = register("axe",
           builder -> builder.setDisplayName(Component.translatable(ToolTranslationConstants.TOOL_TYPE_AXE))
-                       .setIsEquipment((itemStack, equipmentType) -> isToolOfKind(itemStack, ItemTags.AXES, BlockTransformers.AXE) || Compatibility.isTinkersTool(itemStack,
+                       .setIsEquipment((itemStack, equipmentType) -> isToolOfKind(itemStack, ItemTags.AXES, ItemAbilities.DEFAULT_AXE_ACTIONS) || Compatibility.isTinkersTool(itemStack,
                          equipmentType))
                        .setEquipmentLevel(ModEquipmentTypes::vanillaToolLevel)
                   .build());
 
         hoe = register("hoe",
           builder -> builder.setDisplayName(Component.translatable(ToolTranslationConstants.TOOL_TYPE_HOE))
-                       .setIsEquipment((itemStack, equipmentType) -> isToolOfKind(itemStack, ItemTags.HOES, BlockTransformers.HOE) || Compatibility.isTinkersTool(itemStack,
+                       .setIsEquipment((itemStack, equipmentType) -> isToolOfKind(itemStack, ItemTags.HOES, ItemAbilities.DEFAULT_HOE_ACTIONS) || Compatibility.isTinkersTool(itemStack,
                          equipmentType))
                        .setEquipmentLevel(ModEquipmentTypes::vanillaToolLevel)
                   .build());
@@ -516,56 +514,14 @@ public class ModEquipmentTypes
      * @return Whether the item stack can perform the actions
      */
     /**
-     * MC 26.3: ItemAbilities.DEFAULT_SHOVEL/AXE/HOE_ACTIONS were removed; shovels, axes and hoes are the
-     * vanilla item tag, or anything carrying the matching BLOCK_TRANSFORMER component.
-     *
-     * @param itemStack   the stack.
-     * @param tag         the vanilla tool tag.
-     * @param transformer the vanilla block transformer of that tool.
-     * @return true if the stack is such a tool.
+     * @param itemStack the stack.
+     * @param tag       the vanilla tool tag.
+     * @param actions   the default actions of that tool.
+     * @return true if the stack is in the tag or can do all the actions.
      */
-    public static boolean isToolOfKind(final ItemStack itemStack, final TagKey<Item> tag, final ResourceKey<BlockTransformer> transformer)
+    public static boolean isToolOfKind(final ItemStack itemStack, final TagKey<Item> tag, final Set<ItemAbility> actions)
     {
-        if (itemStack.is(tag))
-        {
-            return true;
-        }
-        final Holder<BlockTransformer> component = itemStack.get(DataComponents.BLOCK_TRANSFORMER);
-        return component != null && component.is(transformer);
-    }
-
-    /**
-     * Simulate the block transform the given tool would apply to a block (no side effects).
-     * Replaces 26.2's getToolModifiedState(context, ability, simulate=true).
-     *
-     * @param tool  the tool stack.
-     * @param level the level.
-     * @param pos   the position.
-     * @param face  the clicked face.
-     * @return the resulting state, or null if the tool does not transform it.
-     */
-    @Nullable
-    public static BlockState simulateBlockTransform(final ItemStack tool, final Level level, final BlockPos pos, final Direction face)
-    {
-        final Holder<BlockTransformer> component = tool.get(DataComponents.BLOCK_TRANSFORMER);
-        if (component == null)
-        {
-            return null;
-        }
-        // NeoForge 26.3.0.48 (#3575): the data-map transforms are looked up by the transformer holder, not the stack.
-        for (final BlockTransformer.BlockTransformData data : DataMapHooks.getAllTransformers(component))
-        {
-            if (data.disallowedFaces().contains(face))
-            {
-                continue;
-            }
-            final BlockState result = data.blockStateProvider().value().getOptionalState(level, level.getRandom(), pos);
-            if (result != null)
-            {
-                return result;
-            }
-        }
-        return null;
+        return itemStack.is(tag) || canPerformDefaultActions(itemStack, actions);
     }
 
     public static boolean canPerformDefaultActions(ItemStack itemStack, Set<ItemAbility> actions)

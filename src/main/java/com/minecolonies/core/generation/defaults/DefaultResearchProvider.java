@@ -482,7 +482,7 @@ public class DefaultResearchProvider extends AbstractResearchProvider
           .setTranslatedSubtitle("Solidarity")
           .setIcon(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/icons/research/hp4.png"))
           .addBuildingRequirement(Identifier.fromNamespaceAndPath(Constants.MOD_ID, ModBuildings.LIBRARY_ID), 3)
-          .addItemCost(Items.WOOL.white(), 32, provider)
+          .addItemCost(Items.WHITE_WOOL, 32, provider)
           .addEffect(MASKS, 1)
           .addToList(r);
 
@@ -961,7 +961,7 @@ public class DefaultResearchProvider extends AbstractResearchProvider
         final Research coffee = new Research(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "combat/coffee"), COMBAT).setParentResearch(tacticTraining)
                                   .setTranslatedName("Coffee")
                                   .setTranslatedSubtitle("Keeps guards awake")
-                                  .setIcon(Items.BED.lime())
+                                  .setIcon(Items.LIME_BED)
                                   .addItemCost(Items.GOLDEN_CARROT, 4, provider)
                                   .addEffect(SLEEP_LESS, 1)
                                   .addToList(r);
@@ -1303,7 +1303,7 @@ public class DefaultResearchProvider extends AbstractResearchProvider
         final Research cropRotation = new Research(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "technology/croprotation"), TECH).setParentResearch(letItGrow)
                                         .setTranslatedName("Crop Rotation")
                                         .setTranslatedSubtitle("Bigger = better")
-                                        .setIcon(Items.DYE.green())
+                                        .setIcon(Items.GREEN_DYE)
                                         .addBuildingRequirement(Identifier.fromNamespaceAndPath(Constants.MOD_ID, ModBuildings.PLANTATION_ID), 3)
                                         .addItemCost(Items.SUGAR_CANE, 32, provider)
                                         .addItemCost(Items.CACTUS, 32, provider)
@@ -1418,7 +1418,7 @@ public class DefaultResearchProvider extends AbstractResearchProvider
         .setTranslatedSubtitle("Tiptoe through the tulips.")
         .setSortOrder(2)
         .setIcon(Items.LEATHER_BOOTS)
-        .addItemCost(Items.WOOL.white(), 16, provider)
+        .addItemCost(Items.WHITE_WOOL, 16, provider)
         .addItemCost(Items.FEATHER, 16, provider)
         .addEffect(SOFT_SHOES, 1)
         .addToList(r);
@@ -1675,7 +1675,7 @@ public class DefaultResearchProvider extends AbstractResearchProvider
         final Research deepPockets = new Research(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "technology/deeppockets"), TECH).setParentResearch(cheatSheet)
                                        .setTranslatedName("Deep Pockets")
                                        .setSortOrder(2)
-                                       .setIcon(Items.DYED_SHULKER_BOX.pink())
+                                       .setIcon(Items.PINK_SHULKER_BOX)
                                        .addBuildingRequirement(Identifier.fromNamespaceAndPath(Constants.MOD_ID, ModBuildings.LIBRARY_ID), 4)
                                        .addItemCost(Items.EMERALD, 64, provider)
                                        .addEffect(CITIZEN_INV_SLOTS, 1)
@@ -1683,7 +1683,7 @@ public class DefaultResearchProvider extends AbstractResearchProvider
                                        .addToList(r);
         final Research loaded = new Research(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "technology/loaded"), TECH).setParentResearch(deepPockets)
                                   .setTranslatedName("Loaded")
-                                  .setIcon(Items.DYED_SHULKER_BOX.red())
+                                  .setIcon(Items.RED_SHULKER_BOX)
                                   .addBuildingRequirement(Identifier.fromNamespaceAndPath(Constants.MOD_ID, ModBuildings.LIBRARY_ID), 5)
                                   .addItemCost(Items.EMERALD, 128, provider)
                                   .addEffect(CITIZEN_INV_SLOTS, 2)
@@ -1691,7 +1691,7 @@ public class DefaultResearchProvider extends AbstractResearchProvider
                                   .addToList(r);
         new Research(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "technology/heavilyloaded"), TECH).setParentResearch(loaded)
           .setTranslatedName("Heavily Loaded")
-          .setIcon(Items.DYED_SHULKER_BOX.blue())
+          .setIcon(Items.BLUE_SHULKER_BOX)
           .setNoReset()
           .addItemCost(Items.EMERALD, 256, provider)
           .addEffect(CITIZEN_INV_SLOTS, 3)

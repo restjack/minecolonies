@@ -1,5 +1,4 @@
 package com.minecolonies.core.entity.ai.workers.crafting;
-import net.minecraft.world.item.component.SwingAnimation;
 
 import com.google.common.reflect.TypeToken;
 import com.minecolonies.api.colony.IColonyManager;
@@ -113,7 +112,7 @@ public class EntityAIWorkSmelter extends AbstractEntityAIUsesFurnace<JobSmelter,
         new LocalizedParticleEffectMessage(inputItem, building.getID().below()).sendToTrackingEntity(worker);
 
         worker.setItemInHand(InteractionHand.MAIN_HAND, inputItem);
-        worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+        worker.swing(InteractionHand.MAIN_HAND);
         SoundUtils.playSoundAtCitizen(world, building.getID(), SoundEvents.LEAD_BREAK);
 
         return getState();

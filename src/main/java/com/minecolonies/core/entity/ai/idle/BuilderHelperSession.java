@@ -43,7 +43,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -826,7 +825,7 @@ public final class BuilderHelperSession implements IIdleTaskSession
                     bank -= cost;
                     if (placedHere == 0)
                     {
-                        worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+                        worker.swing(InteractionHand.MAIN_HAND, false);
                         worker.queueSound(SoundEvents.BAMBOO_HIT, worker.blockPosition(), 10, 0, 0.5f, 0.1f);
                     }
                     placedHere++;

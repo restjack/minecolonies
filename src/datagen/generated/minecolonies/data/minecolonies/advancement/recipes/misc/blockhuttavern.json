@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhuttavern"
+        "recipe": "minecolonies:blockhuttavern"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

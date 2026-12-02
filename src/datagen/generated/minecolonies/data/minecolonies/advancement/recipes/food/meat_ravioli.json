@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:meat_ravioli"
+        "recipe": "minecolonies:meat_ravioli"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

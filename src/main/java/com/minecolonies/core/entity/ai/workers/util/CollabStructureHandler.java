@@ -23,7 +23,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
@@ -115,7 +114,7 @@ public class CollabStructureHandler extends AbstractStructureHandler
             EntityNavigationUtils.walkAwayFrom(worker, worldPos, 1, 1.0);
         }
 
-        worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+        worker.swing(InteractionHand.MAIN_HAND, false);
     }
 
     @Nullable

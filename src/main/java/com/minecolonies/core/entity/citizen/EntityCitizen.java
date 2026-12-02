@@ -1,5 +1,4 @@
 package com.minecolonies.core.entity.citizen;
-import net.minecraft.util.Prediction;
 import com.minecolonies.api.IMinecoloniesAPI;
 import com.minecolonies.api.blocks.AbstractBlockHut;
 import com.minecolonies.api.colony.*;
@@ -577,7 +576,7 @@ public class EntityCitizen extends AbstractEntityCitizen implements IThreatTable
         else
         {
             player.getInventory().removeItem(usedStack);
-            player.drop(usedStack, true, Prediction.SERVER_ONLY);
+            player.drop(usedStack, true, true);
             if (!level().isClientSide())
             {
                 playSound(SoundEvents.VILLAGER_NO, 1.0f, (float) SoundUtils.getRandomPitch(getRandom()));

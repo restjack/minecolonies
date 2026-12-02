@@ -1,6 +1,5 @@
 package com.minecolonies.core.entity.ai.workers.production;
 import com.minecolonies.api.util.BlockStateUtils;
-import net.minecraft.world.item.component.SwingAnimation;
 
 import com.ldtteam.structurize.util.RotationMirror;
 import com.ldtteam.structurize.util.BlockUtils;
@@ -362,7 +361,7 @@ public class EntityAIStructureMiner extends AbstractEntityAIStructureWithWorkOrd
 
         if (!mineBlock(blockToMine, getCurrentWorkingPosition()))
         {
-            worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+            worker.swing(InteractionHand.MAIN_HAND, false);
             return getState();
         }
 
@@ -924,7 +923,7 @@ public class EntityAIStructureMiner extends AbstractEntityAIStructureWithWorkOrd
 
     private void setBlockFromInventory(@NotNull final BlockPos location, @NotNull final Block block)
     {
-        worker.swing(worker.getUsedItemHand(), SwingAnimation.DEFAULT, false);
+        worker.swing(worker.getUsedItemHand(), false);
         setBlockFromInventory(location, block, block.defaultBlockState());
     }
 

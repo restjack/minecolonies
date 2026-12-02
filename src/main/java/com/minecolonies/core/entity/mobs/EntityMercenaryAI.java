@@ -1,5 +1,4 @@
 package com.minecolonies.core.entity.mobs;
-import net.minecraft.world.item.component.SwingAnimation;
 
 import com.minecolonies.core.entity.ai.combat.ServerDamageHelper;
 
@@ -171,7 +170,7 @@ public class EntityMercenaryAI extends Goal
 
                     if (!ItemStackUtils.isEmpty(stack))
                     {
-                        entity.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, false);
+                        entity.swing(InteractionHand.OFF_HAND);
                         MessageUtils.format(MESSAGE_INFO_COLONY_MERCENARY_STEAL_BUILDING, stack.getHoverName().getString()).sendTo(entity.getColony()).forAllPlayers();
                     }
                 }
@@ -240,7 +239,7 @@ public class EntityMercenaryAI extends Goal
         // Check if we can attack
         if (distance < MELEE_ATTACK_DIST && attacktimer == 0)
         {
-            entity.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+            entity.swing(InteractionHand.MAIN_HAND);
             entity.playSound(MercenarySounds.mercenaryAttack, 0.55f, 1.0f);
             ServerDamageHelper.apply(entity.getTarget(), entity.level().damageSources().mobAttack(entity), 15);
             entity.getTarget().setRemainingFireTicks(3 * TICKS_PER_SECOND);

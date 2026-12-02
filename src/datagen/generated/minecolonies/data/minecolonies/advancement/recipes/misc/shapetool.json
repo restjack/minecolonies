@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:shapetool"
+        "recipe": "minecolonies:shapetool"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

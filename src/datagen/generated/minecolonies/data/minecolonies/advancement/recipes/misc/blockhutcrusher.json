@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutcrusher"
+        "recipe": "minecolonies:blockhutcrusher"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

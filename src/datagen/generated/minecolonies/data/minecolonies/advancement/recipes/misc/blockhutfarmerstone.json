@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutfarmerstone"
+        "recipe": "minecolonies:blockhutfarmerstone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

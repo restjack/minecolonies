@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:yogurt"
+        "recipe": "minecolonies:yogurt"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

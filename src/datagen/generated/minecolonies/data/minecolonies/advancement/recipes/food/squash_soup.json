@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:squash_soup"
+        "recipe": "minecolonies:squash_soup"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

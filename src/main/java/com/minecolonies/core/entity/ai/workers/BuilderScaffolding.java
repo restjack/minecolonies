@@ -21,7 +21,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ScaffoldingBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -958,7 +957,7 @@ public final class BuilderScaffolding
         }
         ai.forgetWalkable();
         placedBy.merge(ai.building.getPosition(), 1, Integer::sum);
-        ai.worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+        ai.worker.swing(InteractionHand.MAIN_HAND, false);
         ai.worker.queueSound(state.getSoundType().getPlaceSound(), cell, 10, 0);
         return true;
     }
@@ -1241,7 +1240,7 @@ public final class BuilderScaffolding
             net.minecraft.world.level.block.Block.popResource(ai.world, cell, rest);
         }
         stepSince = now;
-        ai.worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+        ai.worker.swing(InteractionHand.MAIN_HAND, false);
         ai.setDelay(Math.max(2, (int) ai.placementTicks() / 2));
         if (cellsToTakeDown.isEmpty())
         {

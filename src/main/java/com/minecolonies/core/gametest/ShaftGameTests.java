@@ -32,7 +32,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -1042,7 +1042,7 @@ final class ShaftGameTests
                     // a hostile at the opening keeps him out, even with torches
                     shafts.resetSearch();
                     InventoryUtils.addItemStackToItemHandler(idle.getInventory(), new ItemStack(Items.TORCH, 8));
-                    spider[0] = EntityTypes.SILVERFISH.spawn(f.level, dark.plan().cell(Math.max(0, dark.cursor(0) - 1)), EntitySpawnReason.COMMAND);
+                    spider[0] = EntityType.SILVERFISH.spawn(f.level, dark.plan().cell(Math.max(0, dark.cursor(0) - 1)), EntitySpawnReason.COMMAND);
                     helper.assertTrue(spider[0] != null, "no silverfish");
                     if (spider[0] instanceof net.minecraft.world.entity.Mob mob)
                     {

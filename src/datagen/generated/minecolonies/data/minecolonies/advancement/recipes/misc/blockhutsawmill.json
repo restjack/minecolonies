@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutsawmill"
+        "recipe": "minecolonies:blockhutsawmill"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

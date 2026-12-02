@@ -1,5 +1,4 @@
 package com.minecolonies.core.items;
-import net.minecraft.util.Prediction;
 
 import com.minecolonies.api.items.ModItems;
 import com.minecolonies.api.util.InventoryUtils;
@@ -62,7 +61,7 @@ public class ItemLargeBottle extends Item
             player.playSound(SoundEvents.COW_MILK, 1.0F, 1.0F);
             if (!InventoryUtils.addItemStackToItemHandler(new PlayerMainInvWrapper(player.getInventory()), ModItems.large_milk_bottle.getDefaultInstance()))
             {
-                player.drop(ModItems.large_milk_bottle.getDefaultInstance(), false, Prediction.SERVER_ONLY);
+                player.drop(ModItems.large_milk_bottle.getDefaultInstance(), false);
             }
             stack.shrink(1);
             player.getCooldowns().addCooldown(stack, TICKS_SECOND * 10);
@@ -73,7 +72,7 @@ public class ItemLargeBottle extends Item
             player.playSound((goat.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_MILK : SoundEvents.GOAT_MILK), 1.0F, 1.0F);
             if (!InventoryUtils.addItemStackToItemHandler(new PlayerMainInvWrapper(player.getInventory()), ModItems.large_milk_bottle.getDefaultInstance()))
             {
-                player.drop(ModItems.large_milk_bottle.getDefaultInstance(), false, Prediction.SERVER_ONLY);
+                player.drop(ModItems.large_milk_bottle.getDefaultInstance(), false);
             }
             stack.shrink(1);
             player.getCooldowns().addCooldown(stack, TICKS_SECOND * 10);
@@ -109,7 +108,7 @@ public class ItemLargeBottle extends Item
                     level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
                     if (!InventoryUtils.addItemStackToItemHandler(new PlayerMainInvWrapper(player.getInventory()), ModItems.large_water_bottle.getDefaultInstance()))
                     {
-                        player.drop(ModItems.large_water_bottle.getDefaultInstance(), false, Prediction.SERVER_ONLY);
+                        player.drop(ModItems.large_water_bottle.getDefaultInstance(), false);
                     }
                     itemstack.shrink(1);
                     player.getCooldowns().addCooldown(itemstack, TICKS_SECOND);

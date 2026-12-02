@@ -17,13 +17,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagEntry;
-import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.WeatheringCopperCollection;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.common.data.BlockTagCopyingItemTagProvider;
@@ -87,42 +86,55 @@ public class DefaultItemTagsProvider extends BlockTagCopyingItemTagProvider
         return BuiltInRegistries.ITEM.getResourceKey(item.asItem()).orElseThrow();
     }
 
-    protected static final class ItemAppender implements TagAppender<Item>
+    protected static final class ItemAppender implements TagAppender<Item, Item>
     {
-        private final TagAppender<Item> delegate;
+        private final TagAppender<Item, Item> delegate;
 
-        private ItemAppender(@NotNull final TagAppender<Item> delegate)
+        private ItemAppender(@NotNull final TagAppender<Item, Item> delegate)
         {
             this.delegate = delegate;
+        }
+
+        @Override
+        public ItemAppender add(final Item item)
+        {
+            delegate.add(item);
+            return this;
+        }
+
+        @Override
+        public ItemAppender add(final Item... items)
+        {
+            for (final Item item : items)
+            {
+                delegate.add(item);
+            }
+            return this;
         }
 
         public ItemAppender add(final ItemLike... items)
         {
             for (final ItemLike item : items)
             {
-                delegate.add(key(item));
+                delegate.add(item.asItem());
             }
-            return this;
-        }
-
-        public ItemAppender add(final WeatheringCopperCollection.ByState<Item> items)
-        {
-            items.forEach(item -> delegate.add(key(item)));
             return this;
         }
 
         public ItemAppender addAllItems(final Collection<? extends ItemLike> items)
         {
-            items.forEach(this::add);
+            items.forEach(item -> delegate.add(item.asItem()));
             return this;
         }
 
+        @Override
         public ItemAppender addTags(final TagKey<Item>... tags)
         {
             delegate.addTags(tags);
             return this;
         }
 
+        @Override
         public ItemAppender addOptionalTags(final TagKey<Item>... tags)
         {
             delegate.addOptionalTags(tags);
@@ -131,46 +143,59 @@ public class DefaultItemTagsProvider extends BlockTagCopyingItemTagProvider
 
         public ItemAppender add(final ResourceKey<Item> element)
         {
-            delegate.add(element);
+            delegate.add(TagEntry.element(element.identifier()));
             return this;
         }
 
-        public ItemAppender addOptional(final ResourceKey<Item> element)
+        @Override
+        public ItemAppender addOptional(final Item element)
         {
             delegate.addOptional(element);
             return this;
         }
 
+        public ItemAppender addOptional(final ResourceKey<Item> element)
+        {
+            delegate.add(TagEntry.optionalElement(element.identifier()));
+            return this;
+        }
+
+        @Override
         public ItemAppender addTag(final TagKey<Item> tag)
         {
             delegate.addTag(tag);
             return this;
         }
 
+        @Override
         public ItemAppender addOptionalTag(final TagKey<Item> tag)
         {
             delegate.addOptionalTag(tag);
             return this;
         }
 
+        @Override
         public ItemAppender add(final TagEntry entry)
         {
             delegate.add(entry);
             return this;
         }
 
+        @Override
         public ItemAppender replace(final boolean value)
         {
             delegate.replace(value);
             return this;
         }
 
-        public ItemAppender remove(final ResourceKey<Item> element)
+        @Override
+        public ItemAppender remove(final Item element)
         {
             delegate.remove(element);
             return this;
         }
 
+        @Override
         public ItemAppender remove(final TagKey<Item> tag)
         {
             delegate.remove(tag);
@@ -229,9 +254,9 @@ public class DefaultItemTagsProvider extends BlockTagCopyingItemTagProvider
           .add(Items.CAKE, Items.MELON, Items.RABBIT_FOOT, Items.FERMENTED_SPIDER_EYE)
           .add(Items.MOSS_BLOCK, Items.MOSS_CARPET, Items.SHROOMLIGHT)
           .add(Items.NETHER_WART_BLOCK, Items.WARPED_WART_BLOCK, Items.NETHER_SPROUTS, Items.MANGROVE_ROOTS, Items.HANGING_ROOTS, Items.CRIMSON_ROOTS, Items.WARPED_ROOTS)
-          .add(Items.LEAF_LITTER, Items.BUSH, Items.FIREFLY_BUSH, Items.DRY_SHORT_GRASS, Items.DRY_TALL_GRASS, Items.RED_SHRUB)
+          .add(Items.LEAF_LITTER, Items.BUSH, Items.FIREFLY_BUSH, Items.DRY_SHORT_GRASS, Items.DRY_TALL_GRASS)
           .add(Items.PALE_MOSS_BLOCK, Items.PALE_MOSS_CARPET, Items.PALE_HANGING_MOSS)
-          .addTags(Tags.Items.CROPS, Tags.Items.EGGS, BlockItemTags.FLOWERS.item(), ItemTags.FISHES, ItemTags.LEAVES, ItemTags.WOOL)
+          .addTags(Tags.Items.CROPS, Tags.Items.EGGS, ItemTags.FLOWERS, ItemTags.FISHES, ItemTags.LEAVES, ItemTags.WOOL)
           .addTags(Tags.Items.FOODS_RAW_FISH, Tags.Items.FOODS_RAW_MEAT, Tags.Items.MUSHROOMS, ModTags.fungi);
         tag(ModTags.compostables_rich, "Rich-Quality Compostables")
                 .add(Items.PODZOL, ModBlocks.blockCompostedDirt.asItem());
@@ -258,7 +283,7 @@ public class DefaultItemTagsProvider extends BlockTagCopyingItemTagProvider
           .add(Items.HONEY_BLOCK)
           .add(Items.HONEYCOMB_BLOCK)
           .add(Items.SNOW_BLOCK)
-          .add(Items.COPPER_BLOCK.weathering().unaffected())
+          .add(Items.COPPER_BLOCK)
           .add(Items.RAW_COPPER_BLOCK)
           .add(Items.RAW_GOLD_BLOCK)
           .add(Items.RAW_IRON_BLOCK);
@@ -364,7 +389,7 @@ public class DefaultItemTagsProvider extends BlockTagCopyingItemTagProvider
           .addTag(ModTags.crafterIngredient.get(TagConstants.CRAFTING_MECHANIC))
           .add(Items.BRICK, Items.NETHER_BRICK);
         tag(ModTags.crafterProduct.get(TagConstants.CRAFTING_BLACKSMITH), "Blacksmith Crafting Products")
-          .add(Items.SHEARS, Items.LIGHTNING_ROD.weathering().unaffected(), Items.MACE)
+          .add(Items.SHEARS, Items.LIGHTNING_ROD, Items.MACE)
           .addTags(Tags.Items.NUGGETS, Tags.Items.INGOTS);
         tag(ModTags.crafterProductExclusions.get(TagConstants.CRAFTING_BLACKSMITH), "Blacksmith Crafting Excluded Products")
           .addTag(ModTags.crafterProduct.get(TagConstants.CRAFTING_DYER))
@@ -523,7 +548,7 @@ public class DefaultItemTagsProvider extends BlockTagCopyingItemTagProvider
         tag(ModTags.crafterProduct.get(TagConstants.CRAFTING_MECHANIC), "Mechanic Crafting Products")
           .addTag(storageBlocks)
           .addTag(ItemTags.RAILS)
-          .addTag(BlockItemTags.BUTTONS.item())
+          .addTag(ItemTags.BUTTONS)
           .addTag(ItemTags.WOODEN_PRESSURE_PLATES)
           .add(Items.HEAVY_WEIGHTED_PRESSURE_PLATE)
           .add(Items.LIGHT_WEIGHTED_PRESSURE_PLATE)
@@ -547,7 +572,7 @@ public class DefaultItemTagsProvider extends BlockTagCopyingItemTagProvider
           .add(Items.END_ROD)
           .add(Items.TORCH)
           .add(Items.COPPER_TORCH)
-          .addAllItems(Items.COPPER_LANTERN.asList())
+          .addAllItems(Blocks.COPPER_LANTERN.asList())
           .add(Items.ENDER_CHEST)
           .add(Items.TRAPPED_CHEST)
           .add(Items.FIRE_CHARGE)
@@ -558,8 +583,8 @@ public class DefaultItemTagsProvider extends BlockTagCopyingItemTagProvider
           .add(Items.SLIME_BALL)
           .add(Items.GLOW_ITEM_FRAME)
           .add(Items.SPYGLASS)
-          .add(Items.COPPER_DOOR.waxed())
-          .add(Items.COPPER_TRAPDOOR.waxed());
+          .add(Items.WAXED_COPPER_DOOR, Items.WAXED_EXPOSED_COPPER_DOOR, Items.WAXED_WEATHERED_COPPER_DOOR, Items.WAXED_OXIDIZED_COPPER_DOOR)
+          .add(Items.WAXED_COPPER_TRAPDOOR, Items.WAXED_EXPOSED_COPPER_TRAPDOOR, Items.WAXED_WEATHERED_COPPER_TRAPDOOR, Items.WAXED_OXIDIZED_COPPER_TRAPDOOR);
         tag(ModTags.crafterProductExclusions.get(TagConstants.CRAFTING_MECHANIC), "Mechanic Crafting Excluded Products")
           .add(Items.SPECTRAL_ARROW)
           .add(Items.HAY_BLOCK, Items.WHEAT)
@@ -610,20 +635,18 @@ public class DefaultItemTagsProvider extends BlockTagCopyingItemTagProvider
           .add(Items.DEEPSLATE, Items.CHISELED_DEEPSLATE, Items.COBBLED_DEEPSLATE, Items.POLISHED_DEEPSLATE)
           .add(Items.BLACKSTONE, Items.GILDED_BLACKSTONE)
           .add(Items.POLISHED_BLACKSTONE, Items.POLISHED_BLACKSTONE_BRICKS)
-          .add(Items.COPPER_BLOCK.weathering().exposed(), Items.COPPER_BLOCK.weathering().weathered(), Items.COPPER_BLOCK.weathering().oxidized())
-          .addAllItems(Items.COPPER_BLOCK.asList())
-          .add(Items.CUT_COPPER.weathering().unaffected(), Items.CUT_COPPER.weathering().exposed(), Items.CUT_COPPER.weathering().weathered(), Items.CUT_COPPER.weathering().oxidized())
-          .add(Items.CUT_COPPER.waxed())
+          .add(Items.EXPOSED_COPPER, Items.WEATHERED_COPPER, Items.OXIDIZED_COPPER)
+          .add(Items.COPPER_BLOCK, Items.EXPOSED_COPPER, Items.WEATHERED_COPPER, Items.OXIDIZED_COPPER, Items.WAXED_COPPER_BLOCK, Items.WAXED_EXPOSED_COPPER, Items.WAXED_WEATHERED_COPPER, Items.WAXED_OXIDIZED_COPPER)
+          .add(Items.CUT_COPPER, Items.EXPOSED_CUT_COPPER, Items.WEATHERED_CUT_COPPER, Items.OXIDIZED_CUT_COPPER)
+          .add(Items.WAXED_CUT_COPPER, Items.WAXED_EXPOSED_CUT_COPPER, Items.WAXED_WEATHERED_CUT_COPPER, Items.WAXED_OXIDIZED_CUT_COPPER)
           .add(Items.BASALT, Items.POLISHED_BASALT, Items.SMOOTH_BASALT, Items.TUFF)
-          .add(Items.CINNABAR, Items.POLISHED_CINNABAR, Items.CINNABAR_BRICKS, Items.CHISELED_CINNABAR)
-          .add(Items.SULFUR, Items.POLISHED_SULFUR, Items.SULFUR_BRICKS, Items.CHISELED_SULFUR)
           .add(Items.RESIN_BRICK, Items.RESIN_BRICKS, Items.CHISELED_RESIN_BRICKS)
           .addTags(ItemTags.TERRACOTTA, glazedTerracotta)
           .addTags(Tags.Items.STONES, Tags.Items.COBBLESTONES, Tags.Items.END_STONES)
           .addTags(Tags.Items.SANDSTONE_BLOCKS, ModTags.concreteItems)
           .addTags(com.ldtteam.domumornamentum.tag.ModTags.BRICK_ITEMS)
           .addTags(com.ldtteam.domumornamentum.tag.ModTags.EXTRA_BLOCK_ITEMS)
-          .addTags(BlockItemTags.STAIRS.item(), BlockItemTags.SLABS.item(), BlockItemTags.WALLS.item());
+          .addTags(ItemTags.STAIRS, ItemTags.SLABS, ItemTags.WALLS);
 
         tag(ModTags.crafterIngredientExclusions.get(TagConstants.CRAFTING_STONEMASON), "Stonemason Crafting Excluded Ingredients")
           .add(Items.STICK)
@@ -635,24 +658,22 @@ public class DefaultItemTagsProvider extends BlockTagCopyingItemTagProvider
           .add(Items.POLISHED_DEEPSLATE, Items.DEEPSLATE_BRICKS, Items.DEEPSLATE_TILES)
           .add(Items.CRACKED_DEEPSLATE_BRICKS, Items.CRACKED_DEEPSLATE_TILES)
           .add(Items.BRICKS, Items.POLISHED_BLACKSTONE_BRICKS, Items.TUFF_BRICKS)
-          .add(Items.POLISHED_CINNABAR, Items.CINNABAR_BRICKS, Items.CHISELED_CINNABAR)
-          .add(Items.POLISHED_SULFUR, Items.SULFUR_BRICKS, Items.CHISELED_SULFUR)
           .add(Items.RESIN_BRICKS, Items.CHISELED_RESIN_BRICKS)
           .add(Items.NETHER_BRICKS, Items.CHISELED_NETHER_BRICKS)
           .add(Items.DRIPSTONE_BLOCK)
           .add(Items.QUARTZ_BLOCK, Items.CHISELED_QUARTZ_BLOCK)
           .add(Items.QUARTZ_PILLAR)
           .add(Items.QUARTZ_BRICKS)
-          .add(Items.CUT_COPPER.weathering().unaffected(), Items.CUT_COPPER.weathering().exposed(), Items.CUT_COPPER.weathering().weathered(), Items.CUT_COPPER.weathering().oxidized())
-          .add(Items.COPPER_BLOCK.weathering().unaffected(), Items.COPPER_BLOCK.weathering().exposed(), Items.COPPER_BLOCK.weathering().weathered(), Items.COPPER_BLOCK.weathering().oxidized())
-          .add(Items.COPPER_BLOCK.waxed())
-          .add(Items.CUT_COPPER.waxed())
+          .add(Items.CUT_COPPER, Items.EXPOSED_CUT_COPPER, Items.WEATHERED_CUT_COPPER, Items.OXIDIZED_CUT_COPPER)
+          .add(Items.COPPER_BLOCK, Items.EXPOSED_COPPER, Items.WEATHERED_COPPER, Items.OXIDIZED_COPPER)
+          .add(Items.WAXED_COPPER_BLOCK, Items.WAXED_EXPOSED_COPPER, Items.WAXED_WEATHERED_COPPER, Items.WAXED_OXIDIZED_COPPER)
+          .add(Items.WAXED_CUT_COPPER, Items.WAXED_EXPOSED_CUT_COPPER, Items.WAXED_WEATHERED_CUT_COPPER, Items.WAXED_OXIDIZED_CUT_COPPER)
           .add(Items.MAGMA_BLOCK)
           .add(Items.SNOW)
           .addTag(com.ldtteam.domumornamentum.tag.ModTags.BRICK_ITEMS)
           .addTag(com.ldtteam.domumornamentum.tag.ModTags.EXTRA_BLOCK_ITEMS)
           .addTags(Tags.Items.STONES, Tags.Items.COBBLESTONES, Tags.Items.SANDSTONE_BLOCKS)
-          .addTags(BlockItemTags.STONE_BRICKS.item(), BlockItemTags.SLABS.item(), BlockItemTags.STAIRS.item(), BlockItemTags.WALLS.item());
+          .addTags(ItemTags.STONE_BRICKS, ItemTags.SLABS, ItemTags.STAIRS, ItemTags.WALLS);
 
         tag(ModTags.crafterProductExclusions.get(TagConstants.CRAFTING_STONEMASON), "Stonemason Crafting Excluded Products")
           .addTag(ModTags.crafterProduct.get(TagConstants.CRAFTING_MECHANIC))

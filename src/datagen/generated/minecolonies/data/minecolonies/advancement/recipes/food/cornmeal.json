@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:cornmeal"
+        "recipe": "minecolonies:cornmeal"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

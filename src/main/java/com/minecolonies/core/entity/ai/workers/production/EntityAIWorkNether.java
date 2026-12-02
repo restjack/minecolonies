@@ -421,7 +421,7 @@ public class EntityAIWorkNether extends AbstractEntityAICrafting<JobNetherWorker
                             {
                                 // Clear anti-hurt timers.
                                 worker.hurtTime = 0;
-                                worker.setInvulnerableTime(0);
+                                worker.invulnerableTime = 0;
                                 float damageToDo = BASE_PHYSICAL_DAMAGE;
 
                                 // Figure out who gets to hit who this round

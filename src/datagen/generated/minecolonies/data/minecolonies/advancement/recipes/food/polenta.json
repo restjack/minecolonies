@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:polenta"
+        "recipe": "minecolonies:polenta"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

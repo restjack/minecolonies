@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:yogurt_with_berries"
+        "recipe": "minecolonies:yogurt_with_berries"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

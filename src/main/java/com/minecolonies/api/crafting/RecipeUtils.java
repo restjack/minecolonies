@@ -104,7 +104,7 @@ public final class RecipeUtils
         // example ImbueRecipe). Prefer that data so projections do not need
         // to manufacture an invalid crafting grid.
         final ContextMap context = level == null
-                ? ContextMap.builder().buildAndValidate(SlotDisplayContext.CONTEXT)
+                ? new ContextMap.Builder().create(SlotDisplayContext.CONTEXT)
                 : SlotDisplayContext.fromLevel(level);
         for (final RecipeDisplay display : recipe.display())
         {
@@ -176,7 +176,7 @@ public final class RecipeUtils
     @NotNull
     public static List<RecipeType<?>> clientRecipeTypes()
     {
-        return List.of(RecipeType.CRAFTING, RecipeType.SMELTING, RecipeType.BREWING, ModRecipeTypes.ARCHITECTS_CUTTER.get());
+        return List.of(RecipeType.CRAFTING, RecipeType.SMELTING, ModRecipeTypes.ARCHITECTS_CUTTER.get());
     }
 
     /**

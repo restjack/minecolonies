@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutbarracks"
+        "recipe": "minecolonies:blockhutbarracks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

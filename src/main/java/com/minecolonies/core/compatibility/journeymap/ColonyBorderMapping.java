@@ -350,7 +350,7 @@ public class ColonyBorderMapping
             this.stroke.setStrokeColor(colour);
             this.text.setColor(colour);
             //noinspection ConstantConditions
-            this.text.setBackgroundColor(colour == TextColor.BLACK.getValue() ? 0xDDDDDD : 0x000022);
+            this.text.setBackgroundColor(colour == TextColor.fromLegacyFormat(net.minecraft.ChatFormatting.BLACK).getValue() ? 0xDDDDDD : 0x000022);
 
             this.colonyName = colonyName;
             this.permitted = permitted;

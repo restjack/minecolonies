@@ -1,6 +1,6 @@
 package com.minecolonies.core.entity.ai.workers.production.agriculture;
-import net.minecraft.world.item.component.SwingAnimation;
 
+import net.neoforged.neoforge.common.ItemAbilities;
 import com.google.common.reflect.TypeToken;
 import com.minecolonies.api.advancements.AdvancementTriggers;
 import com.minecolonies.api.colony.buildingextensions.IBuildingExtension;
@@ -429,7 +429,7 @@ public class EntityAIWorkFarmer extends AbstractEntityAICrafting<JobFarmer, Buil
           InteractionHand.MAIN_HAND,
           getInventory().getStackInSlot(InventoryUtils.getFirstSlotOfItemHandlerContainingEquipment(getInventory(), ModEquipmentTypes.hoe.get(), TOOL_LEVEL_WOOD_OR_GOLD, building.getMaxEquipmentLevel())),
           blockHitResult);
-        final BlockState toolModifiedState = ModEquipmentTypes.simulateBlockTransform(useOnContext.getItemInHand(), world, position, Direction.UP);
+        final BlockState toolModifiedState = blockState.getToolModifiedState(useOnContext, ItemAbilities.HOE_TILL, true);
         if (toolModifiedState == null || !toolModifiedState.is(Blocks.FARMLAND))
         {
             return null;
@@ -634,7 +634,7 @@ public class EntityAIWorkFarmer extends AbstractEntityAICrafting<JobFarmer, Buil
             {
                 didWork = true;
                 equipHoe();
-                worker.swing(worker.getUsedItemHand(), SwingAnimation.DEFAULT, false);
+                worker.swing(worker.getUsedItemHand(), false);
                 createCorrectFarmlandForSeed(farmField.getSeed(), position);
                 CitizenItemUtils.damageItemInHand(worker, InteractionHand.MAIN_HAND, 1);
                 worker.decreaseSaturationForContinuousAction();

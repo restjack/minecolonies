@@ -1,5 +1,4 @@
 package com.minecolonies.core.entity.ai.workers.production;
-import net.minecraft.world.item.component.SwingAnimation;
 
 import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.compatibility.Compatibility;
@@ -1975,7 +1974,7 @@ public class EntityAIWorkLumberjack extends AbstractEntityAICrafting<JobLumberja
         {
             plantNote = "planted at " + spot.toShortString();
             getInventory().extractItem(slot, 1, false);
-            worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+            worker.swing(InteractionHand.MAIN_HAND, false);
             final SoundType soundType = saplingBlock.getSoundType(world.getBlockState(spot), world, spot, worker);
             world.playSound(null, spot, soundType.getPlaceSound(), SoundSource.BLOCKS, soundType.getVolume(), soundType.getPitch());
             planted++;
@@ -2706,7 +2705,7 @@ public class EntityAIWorkLumberjack extends AbstractEntityAICrafting<JobLumberja
             {
                 Compatibility.plantDynamicSapling(world, location, stack);
                 getInventory().extractItem(saplingSlot, 1, false);
-                worker.swing(worker.getUsedItemHand(), SwingAnimation.DEFAULT, false);
+                worker.swing(worker.getUsedItemHand(), false);
                 timeWaited = 0;
                 incrementActionsDoneAndDecSaturation();
                 setDelay(TIMEOUT_DELAY);
@@ -2726,7 +2725,7 @@ public class EntityAIWorkLumberjack extends AbstractEntityAICrafting<JobLumberja
                   soundType.getPitch());
             }
 
-            worker.swing(worker.getUsedItemHand(), SwingAnimation.DEFAULT, false);
+            worker.swing(worker.getUsedItemHand(), false);
         }
 
         if (timeWaited >= MAX_WAITING_TIME / 2 && !checkedInHut && walkToBuilding())

@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutsifter"
+        "recipe": "minecolonies:blockhutsifter"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

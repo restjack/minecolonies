@@ -529,7 +529,7 @@ final class BuilderScaffoldGameTests
         placeTrapdoorDoor(level, door, false);
         helper.assertTrue(com.minecolonies.core.entity.ai.workers.util.StandSpots.reachableFrom(level, start, 28, 30000).contains(inside), "a pair of shut trapdoors was no way through");
 
-        level.setBlock(door, Blocks.CARPET.white().defaultBlockState(), 3);
+        level.setBlock(door, Blocks.WHITE_CARPET.defaultBlockState(), 3);
         level.setBlock(door.above(), Blocks.AIR.defaultBlockState(), 3);
         helper.assertTrue(com.minecolonies.core.entity.ai.workers.util.StandSpots.reachableFrom(level, start, 28, 30000).contains(inside), "a carpet in the doorway cut the room off");
 
@@ -2283,7 +2283,7 @@ final class BuilderScaffoldGameTests
             helper.assertTrue(raider instanceof com.minecolonies.api.entity.mobs.AbstractEntityMinecoloniesRaider, "fixture: the barbarian is no raider");
             final var walking = (com.minecolonies.api.entity.mobs.AbstractEntityMinecoloniesRaider) raider;
             walking.setTempEnvDamageImmunity(false);
-            raider.setPermanentlyInvulnerable(false);
+            raider.setInvulnerable(false);
             raider.setHealth(raider.getMaxHealth());
             // the complete-stuck damage is 0.4 of his health; a raider takes no environmental damage that leaves him under 20 to 60 percent (difficulty)
             final float floor = Math.min((float) walking.getDifficulty() / 10 + 0.2f, 0.6f);

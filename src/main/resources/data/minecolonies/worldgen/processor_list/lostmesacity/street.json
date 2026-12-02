@@ -1,15 +1,19 @@
 {
   "processors": [
     {
-      "blocks": [
-        "structurize:blocksubstitution"
+      "blocks":[
+        {
+          "Name":"structurize:blocksubstitution"
+        }
       ],
       "processor_type": "minecraft:block_ignore"
     },
     {
       "rules": [
         {
-          "output_state": "minecraft:terracotta",
+          "output_state": {
+            "Name": "minecraft:terracotta"
+          },
           "input_predicate": {
             "block": "structurize:blocksolidsubstitution",
             "predicate_type": "minecraft:block_match"
@@ -20,10 +24,10 @@
         },
         {
           "output_state": {
-            "id": "minecraft:water",
-            "properties": {
+            "Properties": {
               "level": "0"
-            }
+            },
+            "Name": "minecraft:water"
           },
           "input_predicate": {
             "block": "minecraft:grass_block",
@@ -36,10 +40,10 @@
         },
         {
           "output_state": {
-            "id": "minecraft:water",
-            "properties": {
+            "Properties": {
               "level": "0"
-            }
+            },
+            "Name": "minecraft:water"
           },
           "input_predicate": {
             "block": "minecraft:dirt",

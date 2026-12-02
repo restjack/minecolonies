@@ -2415,7 +2415,7 @@ public final class MinecoloniesGameTests
             {
                 failures.add(id + " map colour is not wood");
             }
-            final boolean spawn = state.isValidSpawn(helper.getLevel(), helper.absolutePos(pos), net.minecraft.world.entity.EntityTypes.ZOMBIE);
+            final boolean spawn = state.isValidSpawn(helper.getLevel(), helper.absolutePos(pos), net.minecraft.world.entity.EntityType.ZOMBIE);
             if (row[4] != null && spawn != (boolean) row[4])
             {
                 failures.add(id + " zombie spawn " + spawn + ", expected " + row[4]);
@@ -2876,93 +2876,6 @@ public final class MinecoloniesGameTests
         helper.assertTrue(branches > 0, "no research branches loaded");
         helper.assertTrue(quests > 0, "no quests loaded");
         helper.assertTrue(visitors > 0, "no custom visitors loaded");
-        helper.succeed();
-    }
-
-    /**
-     * Regression fixture for review X-263-COMPOST: MineColonies foods, crop seeds, mistletoe and composted dirt go into a vanilla
-     * composter with 1.21's chances. 1.21 declared them in NeoForge's compostables data map (generated
-     * data_maps/item/compostables.json); NeoForge 26.3 dropped that map in favour of the vanilla COMPOSTABLE item component, which the
-     * port never set. The expected ids/chances below are copied from 1.21's generated file. Each item must carry the component, a
-     * hopper-style insert into an empty composter must add a layer, and the layer chance on a non-empty composter must match 1.21.
-     */
-    public static void compostableItems(final GameTestHelper helper)
-    {
-        final Map<String, Double> expected = new java.util.LinkedHashMap<>();
-        for (final String id : ("apple_pie baked_salmon borscht cabochis cheddar_cheese cheese_pizza cheese_ravioli chicken_broth composted_dirt "
-          + "congee cooked_rice corn_chowder eggdrop_soup eggplant_dolma feta_cheese fish_dinner fish_n_chips flatbread fried_rice hand_pie "
-          + "kebab kimchi lamb_stew lembas_scone manchet_bread meat_ravioli mint_jelly mint_tea mintchoco_cheesecake muffin mushroom_pizza "
-          + "mutton_dinner pasta_plain pasta_tomato pea_soup pepper_hummus pierogi pita_hummus plain_cheesecake polenta potato_soup pottage "
-          + "ramen rice_ball schnitzel spicy_eggplant spicy_grilled_chicken squash_soup steak_dinner stew_trencher stuffed_pepper stuffed_pita "
-          + "sugary_bread sushi_roll tacos tofu tortillas veggie_quiche veggie_ravioli veggie_soup yogurt yogurt_with_berries").split(" "))
-        {
-            expected.put(id, 1.0);
-        }
-        for (final String id : ("bell_pepper butternut_squash cabbage chickpea corn durum eggplant garlic mint mistletoe nether_pepper onion "
-          + "peas rice soybean tomato").split(" "))
-        {
-            expected.put(id, 0.5);
-        }
-        for (final String id : "chorus_bread golden_bread milky_bread".split(" "))
-        {
-            expected.put(id, 5.0 / 6.0);
-        }
-
-        final ServerLevel level = helper.getLevel();
-        final BlockPos abs = helper.absolutePos(new BlockPos(1, 2, 1));
-        final net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(42L);
-        final List<String> failures = new ArrayList<>();
-        final int samples = 4000;
-        for (final Map.Entry<String, Double> entry : expected.entrySet())
-        {
-            final net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(Constants.MOD_ID, entry.getKey()));
-            if (item == Items.AIR)
-            {
-                failures.add(entry.getKey() + ": not registered");
-                continue;
-            }
-            final ItemStack stack = new ItemStack(item);
-            final net.minecraft.world.item.component.Compostable compostable = stack.get(net.minecraft.core.component.DataComponents.COMPOSTABLE);
-            if (compostable == null)
-            {
-                failures.add(entry.getKey() + ": no compostable component");
-                continue;
-            }
-
-            final BlockState empty = Blocks.COMPOSTER.defaultBlockState();
-            level.setBlockAndUpdate(abs, empty);
-            final BlockState afterInsert = net.minecraft.world.level.block.ComposterBlock.insertItem(null, empty, level, stack.copy(), abs);
-            if (afterInsert.getValue(net.minecraft.world.level.block.ComposterBlock.LEVEL) != 1)
-            {
-                failures.add(entry.getKey() + ": insert into an empty composter gave level "
-                  + afterInsert.getValue(net.minecraft.world.level.block.ComposterBlock.LEVEL));
-            }
-
-            final BlockState oneLayer = empty.setValue(net.minecraft.world.level.block.ComposterBlock.LEVEL, 1);
-            final net.minecraft.world.level.storage.loot.LootContext context = new net.minecraft.world.level.storage.loot.LootContext.Builder(
-              new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
-                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_STATE, oneLayer)
-                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.atCenterOf(abs))
-                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.BLOCK_INTERACT))
-              .withOptionalRandomSource(random)
-              .create(java.util.Optional.empty());
-            int added = 0;
-            for (int i = 0; i < samples; i++)
-            {
-                added += compostable.layers().get(context, 0) > 0 ? 1 : 0;
-            }
-            final double observed = added / (double) samples;
-            if (Math.abs(observed - entry.getValue()) > 0.03)
-            {
-                failures.add(String.format("%s: layer chance %.3f, 1.21 had %.3f", entry.getKey(), observed, entry.getValue()));
-            }
-        }
-        level.setBlockAndUpdate(abs, Blocks.AIR.defaultBlockState());
-        if (!failures.isEmpty())
-        {
-            throw helper.assertionException(failures.size() + "/" + expected.size() + " compostables wrong: " + String.join("; ", failures));
-        }
-        Log.getLogger().info("[compostable_items] {} MineColonies items compost with 1.21's chances", expected.size());
         helper.succeed();
     }
 
@@ -3910,33 +3823,33 @@ public final class MinecoloniesGameTests
         // 3. Entities.
         final BlockPos entityPos = helper.absolutePos(new BlockPos(1, 2, 2));
         final net.minecraft.world.entity.decoration.GlowItemFrame glowFrame =
-          net.minecraft.world.entity.EntityTypes.GLOW_ITEM_FRAME.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+          net.minecraft.world.entity.EntityType.GLOW_ITEM_FRAME.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
         glowFrame.setItem(new ItemStack(Items.EMERALD));
         check.accept("glow item frame", new String[] {describe.apply(
           com.ldtteam.structurize.api.util.ItemStackUtils.getListOfStackForEntity(glowFrame, entityPos)),
           "1xminecraft:emerald,1xminecraft:glow_item_frame"});
 
         final net.minecraft.world.entity.vehicle.minecart.AbstractMinecart cart =
-          net.minecraft.world.entity.EntityTypes.MINECART.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+          net.minecraft.world.entity.EntityType.MINECART.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
         check.accept("minecart", new String[] {describe.apply(
           com.ldtteam.structurize.api.util.ItemStackUtils.getListOfStackForEntity(cart, entityPos)), "1xminecraft:minecart"});
 
         final net.minecraft.world.entity.vehicle.minecart.MinecartChest chestCart =
-          net.minecraft.world.entity.EntityTypes.CHEST_MINECART.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+          net.minecraft.world.entity.EntityType.CHEST_MINECART.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
         chestCart.setItem(0, shulker.copy());
         check.accept("chest minecart", new String[] {describe.apply(
           com.ldtteam.structurize.api.util.ItemStackUtils.getListOfStackForEntity(chestCart, entityPos)),
           "1xminecraft:chest_minecart,1xminecraft:shulker_box,5xminecraft:diamond"});
 
         final net.minecraft.world.entity.decoration.ArmorStand stand =
-          net.minecraft.world.entity.EntityTypes.ARMOR_STAND.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+          net.minecraft.world.entity.EntityType.ARMOR_STAND.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
         stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
         check.accept("armor stand", new String[] {describe.apply(
           com.ldtteam.structurize.api.util.ItemStackUtils.getListOfStackForEntity(stand, entityPos)),
           "1xminecraft:armor_stand,1xminecraft:iron_helmet"});
 
         final net.minecraft.world.entity.monster.zombie.Zombie zombie =
-          net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+          net.minecraft.world.entity.EntityType.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
         check.accept("zombie", new String[] {describe.apply(
           com.ldtteam.structurize.api.util.ItemStackUtils.getListOfStackForEntity(zombie, entityPos)), ""});
 
@@ -4076,9 +3989,9 @@ public final class MinecoloniesGameTests
             return tag;
         };
         final net.minecraft.world.entity.Display.TextDisplay label =
-          net.minecraft.world.entity.EntityTypes.TEXT_DISPLAY.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+          net.minecraft.world.entity.EntityType.TEXT_DISPLAY.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
         final net.minecraft.world.entity.decoration.ItemFrame frame =
-          net.minecraft.world.entity.EntityTypes.ITEM_FRAME.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+          net.minecraft.world.entity.EntityType.ITEM_FRAME.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
         frame.setItem(new ItemStack(Items.DIAMOND));
         final net.minecraft.nbt.CompoundTag labelTag = save.apply(label, new net.minecraft.world.phys.Vec3(0.5, 0.5, 0.5));
         final net.minecraft.nbt.CompoundTag frameTag = save.apply(frame, new net.minecraft.world.phys.Vec3(0.5, 0.5, 0.5));
@@ -4227,85 +4140,6 @@ public final class MinecoloniesGameTests
     }
 
     /**
-     * Regression fixture for X-263-WGREAD: 26.x WorldGenRegion logs every block read outside the generating step's write zone as an
-     * "unsafe terrain read". DynamicTrees branch shapes read their neighbours through ChunkTreeHelper.canAccessStateSafely, which only
-     * asked hasChunk (true for the whole dependency ring), so a mob collision check next to a branch on a chunk edge during the spawn
-     * step (write radius -1) read the neighbouring chunk. The helper must report only the center chunk / the write zone as readable.
-     * DynamicTrees is not a compile dependency of MineColonies, hence the reflective call.
-     */
-    public static void dynamicTreesWorldgenReadZone(final GameTestHelper helper)
-    {
-        final ServerLevel level = helper.getLevel();
-        final java.lang.reflect.Method canAccess;
-        try
-        {
-            canAccess = Class.forName("com.dtteam.dynamictrees.tree.ChunkTreeHelper")
-              .getMethod("canAccessStateSafely", net.minecraft.world.level.BlockGetter.class, BlockPos.class);
-        }
-        catch (final ReflectiveOperationException e)
-        {
-            throw helper.assertionException("DynamicTrees ChunkTreeHelper.canAccessStateSafely not found: " + e);
-        }
-
-        // Far from the test area; the region is never read from, only asked whether a read would be safe.
-        final net.minecraft.world.level.ChunkPos center = new net.minecraft.world.level.ChunkPos(20000, 20000);
-        final net.minecraft.util.StaticCache2D<net.minecraft.server.level.GenerationChunkHolder> cache =
-          net.minecraft.util.StaticCache2D.create(center.x(), center.z(), 8,
-            (x, z) -> new net.minecraft.server.level.GenerationChunkHolder(new net.minecraft.world.level.ChunkPos(x, z))
-            {
-                // Empty holders: the region is only asked whether a read is safe, it never loads a chunk.
-                @Override
-                protected void addSaveDependency(final java.util.concurrent.CompletableFuture<?> sync) {}
-
-                @Override
-                public int getTicketLevel() { return 0; }
-
-                @Override
-                public int getQueueLevel() { return 0; }
-            });
-        final net.minecraft.world.level.chunk.ProtoChunk centerChunk = new net.minecraft.world.level.chunk.ProtoChunk(center,
-          net.minecraft.world.level.chunk.UpgradeData.EMPTY, level, net.minecraft.world.level.chunk.PalettedContainerFactory.create(level.registryAccess()), null);
-
-        final BlockPos inCenter = new BlockPos(center.getMinBlockX() + 15, 64, center.getMinBlockZ() + 8);
-        final BlockPos eastNeighbour = inCenter.east();       // first block of chunk x+1
-        final BlockPos twoAway = inCenter.east(17);           // chunk x+2
-
-        final java.util.List<String> failures = new java.util.ArrayList<>();
-        final Object[][] cases = {
-          // step, pos, expected
-          {net.minecraft.world.level.chunk.status.ChunkStatus.SPAWN, inCenter, true},
-          {net.minecraft.world.level.chunk.status.ChunkStatus.SPAWN, eastNeighbour, false},
-          {net.minecraft.world.level.chunk.status.ChunkStatus.FEATURES, inCenter, true},
-          {net.minecraft.world.level.chunk.status.ChunkStatus.FEATURES, eastNeighbour, true},
-          {net.minecraft.world.level.chunk.status.ChunkStatus.FEATURES, twoAway, false},
-        };
-        for (final Object[] c : cases)
-        {
-            final net.minecraft.world.level.chunk.status.ChunkStatus status = (net.minecraft.world.level.chunk.status.ChunkStatus) c[0];
-            final net.minecraft.server.level.WorldGenRegion region = new net.minecraft.server.level.WorldGenRegion(level, cache,
-              net.minecraft.world.level.chunk.status.ChunkPyramid.GENERATION_PYRAMID.getStepTo(status), centerChunk);
-            final boolean actual;
-            try
-            {
-                actual = (boolean) canAccess.invoke(null, region, c[1]);
-            }
-            catch (final ReflectiveOperationException e)
-            {
-                throw helper.assertionException("canAccessStateSafely threw: " + e);
-            }
-            if (actual != (boolean) c[2])
-            {
-                failures.add(status + " " + c[1] + ": expected " + c[2] + " got " + actual);
-            }
-        }
-        if (!failures.isEmpty())
-        {
-            throw helper.assertionException("DynamicTrees worldgen read zone: " + failures);
-        }
-        helper.succeed();
-    }
-
-    /**
      * Regression fixture for X-263-BEDBE: beds stopped being block entities in 26.x (vanilla data version 4885 drops their block-entity
      * tags from chunks, structures and items). Shipped blueprints are older and still carry {id:"minecraft:bed"} tile entities, which
      * the standalone BLOCK_ENTITY data fixer cannot convert ("Unsupported key: minecraft:bed") and which then fail to load
@@ -4319,7 +4153,7 @@ public final class MinecoloniesGameTests
         // Synthetic 1.21.1 blueprint (data version 3955): a red bed (foot + head) with bed block entities, plus a tag substitution
         // block whose captured replacement is a bed with its old block entity.
         final Blueprint source = new Blueprint((short) 1, (short) 1, (short) 3);
-        final net.minecraft.world.level.block.state.BlockState foot = net.minecraft.world.level.block.Blocks.BED.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState()
+        final net.minecraft.world.level.block.state.BlockState foot = net.minecraft.world.level.block.Blocks.RED_BED.defaultBlockState()
           .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.SOUTH)
           .setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT);
         final net.minecraft.world.level.block.state.BlockState head = foot.setValue(net.minecraft.world.level.block.BedBlock.PART,
@@ -4383,7 +4217,7 @@ public final class MinecoloniesGameTests
         int bedTags = 0;
         for (final com.ldtteam.structurize.util.BlockInfo info : tavern.getBlockInfoAsList())
         {
-            if (info.getState() != null && info.getState().getBlock() instanceof net.minecraft.world.level.block.AbstractBedBlock)
+            if (info.getState() != null && info.getState().getBlock() instanceof net.minecraft.world.level.block.BedBlock)
             {
                 bedBlocks++;
             }
@@ -4479,7 +4313,7 @@ public final class MinecoloniesGameTests
         final BlockEntity sign = helper.getBlockEntity(signPos, BlockEntity.class);
         final BlockEntity chest = helper.getBlockEntity(chestPos, BlockEntity.class);
         final net.minecraft.world.entity.Entity orb =
-          helper.spawn(net.minecraft.world.entity.EntityTypes.EXPERIENCE_ORB, new BlockPos(1, 3, 2));
+          helper.spawn(net.minecraft.world.entity.EntityType.EXPERIENCE_ORB, new BlockPos(1, 3, 2));
 
         final java.util.Map<String, java.util.function.Supplier<Object>> noInventory = new java.util.LinkedHashMap<>();
         noInventory.put("sign block entity", () -> IItemHandlerCapProvider.wrap(sign).getItemHandlerCap());
@@ -4625,7 +4459,7 @@ public final class MinecoloniesGameTests
         final net.minecraft.core.HolderLookup.Provider datagenLookup =
           new com.minecolonies.core.generation.DatagenLootTableManager(server.registryAccess(), server.getResourceManager());
         final ItemStack token = new ItemStack(com.minecolonies.api.items.ModItems.adventureToken);
-        new com.minecolonies.api.items.component.AdventureData(net.minecraft.world.entity.EntityTypes.ZOMBIFIED_PIGLIN, 5, 5).writeToItemStack(token);
+        new com.minecolonies.api.items.component.AdventureData(net.minecraft.world.entity.EntityType.ZOMBIFIED_PIGLIN, 5, 5).writeToItemStack(token);
         final net.minecraft.world.level.storage.loot.LootTable tokenTable = net.minecraft.world.level.storage.loot.LootTable.lootTable()
           .withPool(net.minecraft.world.level.storage.loot.LootPool.lootPool().add(com.minecolonies.core.generation.SimpleLootTableProvider.itemStack(token)))
           .build();
@@ -4979,67 +4813,6 @@ public final class MinecoloniesGameTests
         helper.succeed();
     }
 
-    /**
-     * X-263-CFGMIG: values from a pre-.37 config (1.21 <mod>-server.toml / <mod>-common.toml) are carried into the renamed config.
-     * Known keys keep the player's value, keys the spec no longer has are dropped, out-of-range values are corrected like any loaded file.
-     */
-    public static void legacyConfigMigration(final GameTestHelper helper)
-    {
-        final net.neoforged.neoforge.common.ModConfigSpec.Builder builder = new net.neoforged.neoforge.common.ModConfigSpec.Builder();
-        builder.push("gameplay");
-        builder.defineInRange("initialcitizenamount", 4, 1, 10);
-        builder.defineInRange("maxcitizenpercolony", 250, 25, 500);
-        builder.define("allowinfinitesupplychests", false);
-        builder.define("untouched", "default");
-        builder.pop();
-        final net.neoforged.neoforge.common.ModConfigSpec spec = builder.build();
-
-        final com.electronwill.nightconfig.core.CommentedConfig target = com.electronwill.nightconfig.core.CommentedConfig.inMemory();
-        spec.correct(target);
-
-        final com.electronwill.nightconfig.core.CommentedConfig legacy = new com.electronwill.nightconfig.toml.TomlParser().parse(
-          "[gameplay]\n\tinitialcitizenamount = 7\n\tmaxcitizenpercolony = 9000\n\tallowinfinitesupplychests = true\n\tremovedin26 = 3\n");
-
-        final int applied = com.ldtteam.common.config.LegacyConfigMigration.applyLegacyValues(spec, target, legacy);
-        final java.util.List<String> failures = new java.util.ArrayList<>();
-        if (applied != 3)
-        {
-            failures.add("applied " + applied + " values, expected 3");
-        }
-        final Object citizens = target.get("gameplay.initialcitizenamount");
-        if (!(citizens instanceof Number n) || n.intValue() != 7)
-        {
-            failures.add("initialcitizenamount " + citizens + ", expected the legacy 7");
-        }
-        final Object max = target.get("gameplay.maxcitizenpercolony");
-        if (!(max instanceof Number n2) || n2.intValue() != 500)
-        {
-            failures.add("maxcitizenpercolony " + max + ", expected out-of-range 9000 clamped to the max 500 (NeoForge range correction)");
-        }
-        if (!Boolean.TRUE.equals(target.get("gameplay.allowinfinitesupplychests")))
-        {
-            failures.add("allowinfinitesupplychests " + target.get("gameplay.allowinfinitesupplychests") + ", expected the legacy true");
-        }
-        if (!"default".equals(target.get("gameplay.untouched")))
-        {
-            failures.add("untouched " + target.get("gameplay.untouched") + ", expected the default");
-        }
-        if (target.contains("gameplay.removedin26"))
-        {
-            failures.add("removed key copied into the new config");
-        }
-        if (!spec.isCorrect(target))
-        {
-            failures.add("migrated config is not valid for the spec");
-        }
-        Log.getLogger().info("X-263-CFGMIG: applied {}, failures {}", applied, failures);
-        if (!failures.isEmpty())
-        {
-            throw helper.assertionException("legacy config migration: " + String.join("; ", failures));
-        }
-        helper.succeed();
-    }
-
     private static String readServerData(final GameTestHelper helper, final net.minecraft.server.MinecraftServer server, final String path)
     {
         final Identifier id = Identifier.fromNamespaceAndPath(com.minecolonies.api.util.constant.Constants.MOD_ID, path);
@@ -5278,7 +5051,6 @@ public final class MinecoloniesGameTests
         for (final net.minecraft.world.item.crafting.RecipeType<?> type : java.util.List.of(
           net.minecraft.world.item.crafting.RecipeType.CRAFTING,
           net.minecraft.world.item.crafting.RecipeType.SMELTING,
-          net.minecraft.world.item.crafting.RecipeType.BREWING,
           com.ldtteam.domumornamentum.recipe.ModRecipeTypes.ARCHITECTS_CUTTER.get()))
         {
             helper.assertTrue(sent.contains(type), "Recipe type " + type + " is not sent to clients");
@@ -6044,8 +5816,8 @@ public final class MinecoloniesGameTests
         helper.assertTrue(fakeLevel.getBlockState(max).is(Blocks.OAK_PLANKS), "Max corner should be planks, was " + fakeLevel.getBlockState(max));
         helper.assertTrue(fakeLevel.getBlockState(max.east()).isAir(), "Outside the blueprint should be air, was " + fakeLevel.getBlockState(max.east()));
 
-        final net.minecraft.world.entity.Entity first = net.minecraft.world.entity.EntityTypes.ARMOR_STAND.create(fakeLevel, net.minecraft.world.entity.EntitySpawnReason.LOAD);
-        final net.minecraft.world.entity.Entity second = net.minecraft.world.entity.EntityTypes.ARMOR_STAND.create(fakeLevel, net.minecraft.world.entity.EntitySpawnReason.LOAD);
+        final net.minecraft.world.entity.Entity first = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(fakeLevel, net.minecraft.world.entity.EntitySpawnReason.LOAD);
+        final net.minecraft.world.entity.Entity second = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(fakeLevel, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         helper.assertTrue(first != null && second != null, "Armor stands could not be created in the fake level");
         helper.assertTrue(first.getId() != 0 && second.getId() != 0 && first.getId() != second.getId(),
           "Fake level entity ids should be non-zero and distinct, were " + first.getId() + " and " + second.getId());
@@ -6545,7 +6317,7 @@ public final class MinecoloniesGameTests
 
         // Chicken herder JEI display.
         final net.minecraft.world.entity.animal.chicken.Chicken chicken =
-          net.minecraft.world.entity.EntityTypes.CHICKEN.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+          net.minecraft.world.entity.EntityType.CHICKEN.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         final java.util.Set<net.minecraft.world.item.Item> shown = new java.util.HashSet<>();
         for (final com.minecolonies.api.crafting.IGenericRecipe recipe
           : new com.minecolonies.core.colony.buildings.workerbuildings.BuildingChickenHerder.HerdingModule().getRecipesForDisplayPurposesOnly(chicken))
@@ -6700,118 +6472,6 @@ public final class MinecoloniesGameTests
     }
 
     /**
-     * Phase C3 row 4: a lumberjack fells a grown pale oak (2x2 trunk) and a poplar, keeps their logs, and replants
-     * each stump with the right sapling. Both trees are grown from their saplings by vanilla's tree growers. The
-     * lumberjack carries both sapling kinds, so replanting proves it picked the sapling the tree's leaves drop.
-     */
-    public static void lumberjackNewTrees(final GameTestHelper helper)
-    {
-        final ServerLevel level = helper.getLevel();
-        final IColony colony = foundGameTestColony(helper, "C3 lumberjack colony");
-        final IBuilding lumberjack = placeProductionBuilding(helper, colony, ModBlocks.blockHutLumberjack, new BlockPos(8, 1, 2),
-          "fundamentals/lumberjack1.blueprint");
-        final BlockPos anchor = helper.absolutePos(new BlockPos(8, 1, 10));
-
-        // Pale oak from four saplings, poplar from one, on grass.
-        final List<BlockPos> paleStumps = new ArrayList<>();
-        for (final BlockPos rel : List.of(new BlockPos(24, 1, 20), new BlockPos(25, 1, 20), new BlockPos(24, 1, 21), new BlockPos(25, 1, 21)))
-        {
-            paleStumps.add(helper.absolutePos(rel));
-        }
-        final BlockPos poplarStump = helper.absolutePos(new BlockPos(32, 1, 20));
-        final List<BlockPos> all = new ArrayList<>(paleStumps);
-        all.add(poplarStump);
-        for (final BlockPos pos : all)
-        {
-            level.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, true);
-            level.setBlockAndUpdate(pos.below(), Blocks.GRASS_BLOCK.defaultBlockState());
-        }
-        for (final BlockPos pos : paleStumps)
-        {
-            level.setBlockAndUpdate(pos, Blocks.PALE_OAK_SAPLING.defaultBlockState());
-        }
-        level.setBlockAndUpdate(poplarStump, Blocks.POPLAR_SAPLING.defaultBlockState());
-        final net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(4L);
-        final net.minecraft.world.level.chunk.ChunkGenerator generator = level.getChunkSource().getGenerator();
-        helper.assertTrue(net.minecraft.world.level.block.grower.TreeGrower.PALE_OAK.growTree(level, generator, paleStumps.get(0), level.getBlockState(paleStumps.get(0)), random),
-          "pale oak did not grow");
-        helper.assertTrue(net.minecraft.world.level.block.grower.TreeGrower.POPLAR.growTree(level, generator, poplarStump, level.getBlockState(poplarStump), random),
-          "poplar did not grow");
-
-        final net.minecraft.world.phys.AABB treeArea = new net.minecraft.world.phys.AABB(
-          net.minecraft.world.phys.Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(18, 1, 14))),
-          net.minecraft.world.phys.Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(38, 30, 27))));
-        final java.util.function.Function<Block, Integer> countLogs = log -> (int) BlockPos.betweenClosedStream(treeArea)
-          .filter(pos -> level.getBlockState(pos).is(log)).count();
-        final int paleLogs = countLogs.apply(Blocks.PALE_OAK_LOG);
-        final int poplarLogs = countLogs.apply(Blocks.POPLAR_LOG);
-        for (final BlockPos pos : paleStumps)
-        {
-            helper.assertTrue(level.getBlockState(pos).is(Blocks.PALE_OAK_LOG), "pale oak is not a 2x2 trunk at " + pos);
-        }
-        helper.assertTrue(level.getBlockState(poplarStump).is(Blocks.POPLAR_LOG) && poplarLogs > 3, "poplar has no trunk");
-
-        helper.runAfterDelay(20, () -> {
-            final ICitizenData worker = colony.getCitizenManager().spawnOrCreateCivilian(null, level, List.of(anchor), true);
-            helper.assertTrue(worker != null && worker.getEntity().isPresent(), "lumberjack citizen did not spawn");
-            helper.assertTrue(lumberjack.getModule(BuildingModules.FORESTER_WORK).assignCitizen(worker), "lumberjack assignment failed");
-            worker.getEntity().get().setPos(anchor.getX() + 0.5D, anchor.getY(), anchor.getZ() + 0.5D);
-            worker.getInventory().setStackInSlot(0, new ItemStack(Items.STONE_AXE));
-            worker.getInventory().setStackInSlot(1, new ItemStack(Items.STONE_HOE));
-            worker.getInventory().setStackInSlot(2, new ItemStack(Items.SHEARS));
-            worker.getInventory().setStackInSlot(3, new ItemStack(Items.POPLAR_SAPLING, 8));
-            worker.getInventory().setStackInSlot(4, new ItemStack(Items.PALE_OAK_SAPLING, 8));
-
-            final int[] ticks = {0};
-            // Latched: a replanted sapling may grow back into a tree before the other tree is done.
-            final boolean[] seen = new boolean[4];
-            final Runnable[] pump = new Runnable[1];
-            pump[0] = () -> {
-                // Daylight and a full belly: the fixture has no beds and no restaurant.
-                level.getServer().clockManager().setTotalTicks(level.registryAccess().getOrThrow(WorldClocks.OVERWORLD), 6000L);
-                worker.setSaturation(20);
-                ticks[0]++;
-                final int paleLeft = countLogs.apply(Blocks.PALE_OAK_LOG);
-                final int poplarLeft = countLogs.apply(Blocks.POPLAR_LOG);
-                seen[0] |= paleLeft == 0;
-                seen[1] |= poplarLeft == 0;
-                seen[2] |= paleStumps.stream().allMatch(pos -> level.getBlockState(pos).is(Blocks.PALE_OAK_SAPLING));
-                seen[3] |= level.getBlockState(poplarStump).is(Blocks.POPLAR_SAPLING);
-                final java.util.function.Predicate<ItemStack> paleLog = stack -> stack.is(Items.PALE_OAK_LOG);
-                final java.util.function.Predicate<ItemStack> poplarLog = stack -> stack.is(Items.POPLAR_LOG);
-                final int paleKept = InventoryUtils.getItemCountInItemHandler(worker.getInventory(), paleLog) + InventoryUtils.getCountFromBuilding(lumberjack, paleLog);
-                final int poplarKept = InventoryUtils.getItemCountInItemHandler(worker.getInventory(), poplarLog) + InventoryUtils.getCountFromBuilding(lumberjack, poplarLog);
-                if (seen[0] && seen[1] && seen[2] && seen[3]
-                  && paleKept * 4 >= paleLogs * 3 && poplarKept * 4 >= poplarLogs * 3)
-                {
-                    Log.getLogger().info("[lumberjack_new_trees] felled pale oak ({} logs, kept {}) and poplar ({} logs, kept {}), replanted both in {} ticks",
-                      paleLogs, paleKept, poplarLogs, poplarKept, ticks[0]);
-                    helper.succeed();
-                    return;
-                }
-                if (ticks[0] >= 30_000)
-                {
-                    final String state = worker.getEntity().map(e -> e.getCitizenJobHandler().getWorkAI() == null ? "no-ai"
-                      : e.getCitizenJobHandler().getWorkAI().getStateAI().getState() + " history " + e.getCitizenJobHandler().getWorkAI().getStateAI().getHistory().getString()).orElse("no-entity");
-                    final com.minecolonies.core.entity.ai.workers.util.Tree tree = worker.getJob() instanceof com.minecolonies.core.colony.jobs.JobLumberjack job ? job.getTree() : null;
-                    throw helper.assertionException("lumberjack did not fell and replant both trees: seen felled/replanted "
-                      + java.util.Arrays.toString(seen) + ", pale logs left " + paleLeft + "/" + paleLogs
-                      + " kept " + paleKept + ", poplar logs left " + poplarLeft + "/" + poplarLogs + " kept " + poplarKept
-                      + ", pale stumps " + paleStumps.stream().map(pos -> level.getBlockState(pos).getBlock().toString()).toList()
-                      + ", poplar stump " + level.getBlockState(poplarStump).getBlock()
-                      + ", tree " + (tree == null ? "none" : tree.getLocation() + " sapling " + tree.getSapling() + " stumps " + tree.getStumpLocations())
-                      + ", ai " + state + ", at " + worker.getEntity().map(e -> e.blockPosition().toString()).orElse("?")
-                      + ", inventory " + describeInventory(worker.getInventory()));
-                }
-                // A fresh Runnable each time: the GameTest callback map is keyed by Runnable, so re-adding the same
-                // instance while its entry is being removed drops the next pump.
-                helper.runAfterDelay(1, () -> pump[0].run());
-            };
-            helper.runAfterDelay(1, () -> pump[0].run());
-        });
-    }
-
-    /**
      * Phase C3 row 5: a creaking bound to an active creaking heart takes no damage, so guards must not pick it as a
      * target (they would hit it all night in a pale garden). A heartless creaking and a zombie stay targets. Runs the
      * knight's real combat AI target checks ({@code isEntityValidTarget} and the nearby-target search that fills the
@@ -6850,11 +6510,11 @@ public final class MinecoloniesGameTests
                 com.minecolonies.api.entity.ai.combat.CombatAIStates.NO_TARGET, e -> { throw e; }),
               (com.minecolonies.core.entity.ai.workers.guard.AbstractEntityAIGuard<?, ?>) guardEntity.getCitizenJobHandler().getWorkAI());
 
-            final net.minecraft.world.entity.monster.creaking.Creaking protectedCreaking = spawnTestMob(level, net.minecraft.world.entity.EntityTypes.CREAKING, anchor.offset(3, 0, 0));
+            final net.minecraft.world.entity.monster.creaking.Creaking protectedCreaking = spawnTestMob(level, net.minecraft.world.entity.EntityType.CREAKING, anchor.offset(3, 0, 0));
             protectedCreaking.setTransient(heartPos);
             ((net.minecraft.world.level.block.entity.CreakingHeartBlockEntity) level.getBlockEntity(heartPos)).setCreakingInfo(protectedCreaking);
-            final net.minecraft.world.entity.monster.creaking.Creaking heartless = spawnTestMob(level, net.minecraft.world.entity.EntityTypes.CREAKING, anchor.offset(0, 0, 3));
-            final net.minecraft.world.entity.monster.zombie.Zombie zombie = spawnTestMob(level, net.minecraft.world.entity.EntityTypes.ZOMBIE, anchor.offset(-3, 0, 0));
+            final net.minecraft.world.entity.monster.creaking.Creaking heartless = spawnTestMob(level, net.minecraft.world.entity.EntityType.CREAKING, anchor.offset(0, 0, 3));
+            final net.minecraft.world.entity.monster.zombie.Zombie zombie = spawnTestMob(level, net.minecraft.world.entity.EntityType.ZOMBIE, anchor.offset(-3, 0, 0));
 
             helper.runAfterDelay(5, () -> {
                 final List<String> failures = new ArrayList<>();
@@ -7009,7 +6669,7 @@ public final class MinecoloniesGameTests
                 failures.add(flower + " not grown by a level 5 florist");
             }
             // Level 2 grows #minecraft:small_flowers only; eyeblossoms and the golden dandelion are small flowers.
-            final boolean small = new ItemStack(flower).is(net.minecraft.tags.BlockItemTags.SMALL_FLOWERS.item());
+            final boolean small = new ItemStack(flower).is(net.minecraft.tags.ItemTags.SMALL_FLOWERS);
             if (level2.contains(storage) != small)
             {
                 failures.add(flower + " level 2 florist list " + level2.contains(storage) + " but small flower " + small);
@@ -7052,110 +6712,6 @@ public final class MinecoloniesGameTests
             }
             Log.getLogger().info("[florist_new_flowers] {} plantables, level2 {}, all {} grown", plantables.size(), level2.size(), grown.size());
         });
-    }
-
-    /**
-     * Phase C3 row 7: the composter's barrel takes the plants added since 1.21.2 that vanilla composts. Each item is
-     * checked to be vanilla-compostable (so the list is right) and then fed to a fresh barrel; stone is the control.
-     * The golden dandelion is left out: vanilla does not compost it (the barrel takes it anyway as a flower).
-     */
-    public static void composterNewPlants(final GameTestHelper helper)
-    {
-        final ServerLevel level = helper.getLevel();
-        final List<net.minecraft.world.item.Item> plants = List.of(Items.LEAF_LITTER, Items.BUSH, Items.FIREFLY_BUSH, Items.DRY_SHORT_GRASS,
-          Items.DRY_TALL_GRASS, Items.PALE_MOSS_BLOCK, Items.PALE_MOSS_CARPET, Items.PALE_HANGING_MOSS, Items.RED_SHRUB, Items.SHELF_MUSHROOM,
-          Items.CACTUS_FLOWER, Items.WILDFLOWERS, Items.OPEN_EYEBLOSSOM, Items.CLOSED_EYEBLOSSOM, Items.RED_POPLAR_LEAVES,
-          Items.ORANGE_POPLAR_LEAVES, Items.YELLOW_POPLAR_LEAVES,
-          Items.PALE_OAK_LEAVES, Items.PALE_OAK_SAPLING, Items.POPLAR_SAPLING);
-        final BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
-        final List<String> failures = new ArrayList<>();
-        final List<String> accepted = new ArrayList<>();
-        final java.util.function.Predicate<net.minecraft.world.item.Item> barrelTakes = item -> {
-            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-            level.setBlockAndUpdate(pos, ModBlocks.blockBarrel.defaultBlockState());
-            final com.minecolonies.core.tileentities.TileEntityBarrel barrel = (com.minecolonies.core.tileentities.TileEntityBarrel) level.getBlockEntity(pos);
-            return barrel.addItem(new ItemStack(item)) && barrel.getItems() > 0;
-        };
-        for (final net.minecraft.world.item.Item plant : plants)
-        {
-            if (!new ItemStack(plant).has(net.minecraft.core.component.DataComponents.COMPOSTABLE))
-            {
-                failures.add(plant + " is not vanilla-compostable (test list wrong)");
-            }
-            if (barrelTakes.test(plant))
-            {
-                accepted.add(plant.toString());
-            }
-            else
-            {
-                failures.add(plant + " rejected by the barrel");
-            }
-        }
-        if (barrelTakes.test(Items.STONE))
-        {
-            failures.add("control: barrel took stone");
-        }
-
-        // Information only: vanilla compostables the barrel still ignores (foods etc. are left to the existing tags).
-        final List<String> ignored = new ArrayList<>();
-        for (final net.minecraft.world.item.Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM)
-        {
-            if (new ItemStack(item).has(net.minecraft.core.component.DataComponents.COMPOSTABLE)
-              && !IColonyManager.getInstance().getCompatibilityManager().getCopyOfCompostRecipes().containsKey(item))
-            {
-                ignored.add(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString());
-            }
-        }
-        level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-        Log.getLogger().info("[composter_new_plants] accepted {}; vanilla compostables the barrel ignores: {}", accepted, ignored);
-        helper.assertTrue(failures.isEmpty(), "barrel compostables wrong: " + failures);
-        helper.succeed();
-    }
-
-    /**
-     * Phase C3 row 8: MineColonies crops only grow in biomes of their climate tag. The surface biomes added since
-     * 1.21.2 must be in exactly one climate tag: pale garden temperate (a dark-forest variant, same climate values),
-     * dappled forest temperate (temperature 0.6 / downfall 0.6, like birch forest; NeoForge tags it c:is_temperate).
-     * Sulfur caves already lands in humid only, through NeoForge's c:is_wet/overworld.
-     */
-    public static void cropBiomeTagsNewBiomes(final GameTestHelper helper)
-    {
-        final net.minecraft.core.Registry<net.minecraft.world.level.biome.Biome> biomes =
-          helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME);
-        final Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome>, net.minecraft.tags.TagKey<net.minecraft.world.level.biome.Biome>> expected =
-          Map.of(net.minecraft.world.level.biome.Biomes.PALE_GARDEN, com.minecolonies.api.items.ModTags.temperateBiomes,
-            net.minecraft.world.level.biome.Biomes.DAPPLED_FOREST, com.minecolonies.api.items.ModTags.temperateBiomes,
-            net.minecraft.world.level.biome.Biomes.SULFUR_CAVES, com.minecolonies.api.items.ModTags.humidBiomes);
-        final List<String> failures = new ArrayList<>();
-        final Map<String, List<String>> membership = new java.util.TreeMap<>();
-        for (final var holder : biomes.listElements().toList())
-        {
-            final List<String> in = new ArrayList<>();
-            for (final net.minecraft.tags.TagKey<net.minecraft.world.level.biome.Biome> tag : com.minecolonies.api.items.ModTags.cropBiomeTags)
-            {
-                if (holder.is(tag))
-                {
-                    in.add(tag.location().getPath());
-                }
-            }
-            membership.put(holder.key().identifier().toString(), in);
-        }
-        for (final var entry : expected.entrySet())
-        {
-            final List<String> in = membership.get(entry.getKey().identifier().toString());
-            if (in.size() != 1 || !in.get(0).equals(entry.getValue().location().getPath()))
-            {
-                failures.add(entry.getKey().identifier() + " in " + in + ", expected only " + entry.getValue().location().getPath());
-            }
-        }
-        final var sulfur = biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.SULFUR_CAVES);
-        Log.getLogger().info("[crop_biome_tags_new_biomes] sulfur_caves in {} (c/minecraft tags {}); pale_garden tags {}; dappled_forest tags {}; all {}",
-          membership.get("minecraft:sulfur_caves"), sulfur.tags().map(t -> t.location().toString()).toList(),
-          biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.PALE_GARDEN).tags().map(t -> t.location().toString()).toList(),
-          biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.DAPPLED_FOREST).tags().map(t -> t.location().toString()).toList(),
-          membership);
-        helper.assertTrue(failures.isEmpty(), "crop climate tags wrong: " + failures);
-        helper.succeed();
     }
 
     /**
@@ -7243,7 +6799,7 @@ public final class MinecoloniesGameTests
             }
         }
 
-        final List<net.minecraft.world.item.Item> products = new ArrayList<>(Items.COPPER_LANTERN.asList());
+        final List<net.minecraft.world.item.Item> products = new ArrayList<>(Blocks.COPPER_LANTERN.asList().stream().map(Block::asItem).toList());
         products.add(Items.COPPER_TORCH);
         for (final net.minecraft.world.item.Item item : products)
         {
@@ -7283,8 +6839,6 @@ public final class MinecoloniesGameTests
         helper.assertTrue(control.equals(List.of("stonemason")), "control: tuff_bricks learnable by " + control + ", expected only the stonemason");
         final Map<String, List<String>> learnable = new java.util.TreeMap<>();
         for (final String recipe : List.of(
-          "polished_cinnabar", "cinnabar_bricks", "chiseled_cinnabar", "cinnabar_stairs", "cinnabar_slab", "cinnabar_wall", "cinnabar_brick_stairs",
-          "polished_sulfur", "sulfur_bricks", "chiseled_sulfur", "sulfur_stairs", "polished_sulfur_slab", "sulfur_brick_wall",
           "resin_bricks", "chiseled_resin_bricks", "resin_brick_stairs", "resin_brick_slab", "resin_brick_wall"))
         {
             final List<String> crafters = c3LearnableBy(helper, recipe, failures);
@@ -7295,7 +6849,7 @@ public final class MinecoloniesGameTests
             }
         }
         final List<String> tags = new ArrayList<>();
-        for (final net.minecraft.world.item.Item item : List.of(Items.CINNABAR, Items.SULFUR, Items.RESIN_BRICK, Items.RESIN_BRICKS))
+        for (final net.minecraft.world.item.Item item : List.of(Items.RESIN_BRICK, Items.RESIN_BRICKS))
         {
             tags.add(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item) + "=" + item.builtInRegistryHolder().tags().map(t -> t.location().toString()).toList());
         }
@@ -7320,9 +6874,7 @@ public final class MinecoloniesGameTests
         final com.minecolonies.api.util.OptionalPredicate<ItemStack> stonemasonDo =
           com.minecolonies.core.colony.buildings.workerbuildings.BuildingStonemason.DOCraftingModule.getStaticIngredientValidator();
 
-        final List<Block> materials = List.of(Blocks.CINNABAR, Blocks.POLISHED_CINNABAR, Blocks.CINNABAR_BRICKS, Blocks.CHISELED_CINNABAR,
-          Blocks.SULFUR, Blocks.POLISHED_SULFUR, Blocks.SULFUR_BRICKS, Blocks.CHISELED_SULFUR,
-          Blocks.RESIN_BRICKS, Blocks.CHISELED_RESIN_BRICKS);
+        final List<Block> materials = List.of(Blocks.RESIN_BRICKS, Blocks.CHISELED_RESIN_BRICKS);
         final List<Block> all = new ArrayList<>(materials);
         // control: deepslate bricks, a Domum material and a stonemason ingredient since 1.21
         all.add(Blocks.DEEPSLATE_BRICKS);
@@ -7358,7 +6910,7 @@ public final class MinecoloniesGameTests
     /** Exercise the native root/passenger traversal with each insertion order. */
     public static void chairExpiryRiderTick(final GameTestHelper helper)
     {
-        final var chicken = net.minecraft.world.entity.EntityTypes.CHICKEN;
+        final var chicken = net.minecraft.world.entity.EntityType.CHICKEN;
         final var chair = com.minecolonies.api.entity.ModEntities.SITTINGENTITY;
         final var firstPos = new BlockPos(1, 2, 1);
         final var secondPos = new BlockPos(3, 2, 1);
@@ -7389,79 +6941,6 @@ public final class MinecoloniesGameTests
     }
 
     /**
-     * Phase C3 row 11 (V63/V64): wool stairs and slabs (26.2) and concrete stairs and slabs (26.1). Citizens sit on any
-     * stair, so a wool stair is a seat. Wool carpets and concrete are path blocks (citizens prefer them and builders treat
-     * them as roads), so the new wool and concrete stairs and slabs must be too, like the stone-brick ones. The stonemason
-     * owns concrete (it already takes it as an ingredient), so it learns the concrete cuts; the fletcher learns the wool
-     * ones through its wool ingredient.
-     */
-    public static void woolConcreteStairsFit(final GameTestHelper helper)
-    {
-        final List<String> failures = new ArrayList<>();
-
-        final BlockPos seat = new BlockPos(1, 1, 1);
-        helper.setBlock(seat, Blocks.WOOL_STAIRS.white());
-        final net.minecraft.world.entity.monster.zombie.Zombie sitter = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(1, 2, 2));
-        final boolean sat = com.minecolonies.core.entity.other.SittingEntity.sitDown(helper.absolutePos(seat), sitter, 100);
-        if (!sat || !(sitter.getVehicle() instanceof com.minecolonies.core.entity.other.SittingEntity))
-        {
-            failures.add("could not sit on a wool stair (sitDown " + sat + ", vehicle " + sitter.getVehicle() + ")");
-        }
-        if (sitter.getVehicle() != null)
-        {
-            final net.minecraft.world.entity.Entity vehicle = sitter.getVehicle();
-            sitter.stopRiding();
-            vehicle.discard();
-        }
-        sitter.discard();
-
-        helper.assertTrue(WorkerUtil.isPathBlock(Blocks.CONCRETE.white()) && WorkerUtil.isPathBlock(Blocks.CARPET.white()),
-          "control: concrete / wool carpet not path blocks");
-        final List<Block> pathBlocks = new ArrayList<>();
-        pathBlocks.addAll(Blocks.CONCRETE_STAIRS.asList());
-        pathBlocks.addAll(Blocks.CONCRETE_SLAB.asList());
-        pathBlocks.addAll(Blocks.WOOL_STAIRS.asList());
-        pathBlocks.addAll(Blocks.WOOL_SLAB.asList());
-        final List<String> notPath = new ArrayList<>();
-        for (final Block block : pathBlocks)
-        {
-            if (!WorkerUtil.isPathBlock(block))
-            {
-                notPath.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getPath());
-            }
-        }
-        if (!notPath.isEmpty())
-        {
-            failures.add("not path blocks: " + notPath);
-        }
-
-        final Map<String, List<String>> learnable = new java.util.TreeMap<>();
-        for (final String color : List.of("white", "black"))
-        {
-            for (final String cut : List.of("stairs", "slab"))
-            {
-                final String concrete = color + "_concrete_" + cut;
-                final List<String> concreteBy = c3LearnableBy(helper, concrete, failures);
-                learnable.put(concrete, concreteBy);
-                if (!concreteBy.equals(List.of("stonemason")))
-                {
-                    failures.add(concrete + " learnable by " + concreteBy + ", expected only the stonemason");
-                }
-                final String wool = color + "_wool_" + cut;
-                final List<String> woolBy = c3LearnableBy(helper, wool, failures);
-                learnable.put(wool, woolBy);
-                if (!woolBy.contains("fletcher"))
-                {
-                    failures.add(wool + " learnable by " + woolBy + ", expected the fletcher");
-                }
-            }
-        }
-        Log.getLogger().info("[wool_concrete_stairs_fit] learnable {}, failures {}", learnable, failures);
-        helper.assertTrue(failures.isEmpty(), "wool/concrete stairs and slabs do not fit: " + failures);
-        helper.succeed();
-    }
-
-    /**
      * Phase C3 row 12 (V39): shelves (1.21.9) are made from stripped logs, which the sawmill takes as ingredients
      * ({@code #minecraft:logs}). The sawmill must learn every wooden shelf, and only the sawmill.
      */
@@ -7483,54 +6962,9 @@ public final class MinecoloniesGameTests
                 failures.add(recipe + " learnable by " + crafters + ", expected only the sawmill");
             }
         }
-        helper.assertTrue(shelves >= 13, "expected the 13 wooden shelves in #minecraft:wooden_shelves, found " + shelves);
+        helper.assertTrue(shelves >= 12, "expected the 12 wooden shelves (26.1.2 has no poplar shelf) in #minecraft:wooden_shelves, found " + shelves);
         Log.getLogger().info("[sawmill_learns_shelf] learnable {}, failures {}", learnable, failures);
         helper.assertTrue(failures.isEmpty(), "shelves not learnable by the sawmill: " + failures);
-        helper.succeed();
-    }
-
-    /**
-     * Phase C3 row 13 (V65): the straw bed (26.2) is an {@code AbstractBedBlock} but not a {@code BedBlock} and not in
-     * {@code #minecraft:beds}, and it breaks when its sleeper leaves. Like vanilla villagers, citizens must not use it: a
-     * residence registers no bed for either half (a red bed registers one), and the sleep code's bed checks reject it.
-     */
-    public static void strawBedNotColonyBed(final GameTestHelper helper)
-    {
-        final List<String> failures = new ArrayList<>();
-        final BlockState strawHead = Blocks.STRAW_BED.defaultBlockState()
-          .setValue(net.minecraft.world.level.block.AbstractBedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD);
-        final BlockState strawFoot = strawHead.setValue(net.minecraft.world.level.block.AbstractBedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT);
-        if (Blocks.STRAW_BED instanceof net.minecraft.world.level.block.BedBlock)
-        {
-            failures.add("straw bed is a BedBlock");
-        }
-        if (strawHead.is(net.minecraft.tags.BlockTags.BEDS) || strawHead.is(net.minecraft.tags.BlockTags.VILLAGERS_CAN_SLEEP_ON_BED))
-        {
-            failures.add("straw bed is in #minecraft:beds / villagers_can_sleep_on_bed");
-        }
-
-        final BlockPos head = helper.absolutePos(new BlockPos(1, 1, 1));
-        final BlockPos foot = helper.absolutePos(new BlockPos(1, 1, 2));
-        final com.minecolonies.core.colony.buildings.modules.BedHandlingModule straw = new com.minecolonies.core.colony.buildings.modules.BedHandlingModule();
-        straw.onBlockPlacedInBuilding(strawHead, head, helper.getLevel());
-        straw.onBlockPlacedInBuilding(strawFoot, foot, helper.getLevel());
-        if (!straw.getRegisteredBlocks().isEmpty())
-        {
-            failures.add("residence registered straw bed parts " + straw.getRegisteredBlocks());
-        }
-
-        final BlockState redHead = Blocks.BED.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState()
-          .setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD)
-          .setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.NORTH);
-        final BlockState redFoot = redHead.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT);
-        final com.minecolonies.core.colony.buildings.modules.BedHandlingModule red = new com.minecolonies.core.colony.buildings.modules.BedHandlingModule();
-        red.onBlockPlacedInBuilding(redHead, head, helper.getLevel());
-        red.onBlockPlacedInBuilding(redFoot, foot, helper.getLevel());
-        helper.assertTrue(red.getRegisteredBlocks().equals(List.of(head, head)) || red.getRegisteredBlocks().equals(List.of(head)),
-          "control: red bed registered " + red.getRegisteredBlocks() + ", expected its head " + head);
-
-        Log.getLogger().info("[straw_bed_not_colony_bed] straw registered {}, red registered {}, failures {}", straw.getRegisteredBlocks(), red.getRegisteredBlocks(), failures);
-        helper.assertTrue(failures.isEmpty(), "straw bed treated as a colony bed: " + failures);
         helper.succeed();
     }
 
@@ -7546,7 +6980,7 @@ public final class MinecoloniesGameTests
         final Map<String, List<String>> learnable = new java.util.TreeMap<>();
         final List<String> recipes = new ArrayList<>();
         recipes.add("saddle");
-        for (final net.minecraft.world.item.Item harness : Items.HARNESS.asList())
+        for (final net.minecraft.world.item.Item harness : List.of(Items.WHITE_HARNESS, Items.ORANGE_HARNESS, Items.MAGENTA_HARNESS, Items.LIGHT_BLUE_HARNESS, Items.YELLOW_HARNESS, Items.LIME_HARNESS, Items.PINK_HARNESS, Items.GRAY_HARNESS, Items.LIGHT_GRAY_HARNESS, Items.CYAN_HARNESS, Items.PURPLE_HARNESS, Items.BLUE_HARNESS, Items.BROWN_HARNESS, Items.GREEN_HARNESS, Items.RED_HARNESS, Items.BLACK_HARNESS))
         {
             recipes.add(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(harness).getPath());
         }

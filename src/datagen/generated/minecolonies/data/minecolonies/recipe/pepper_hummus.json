@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "category": "misc",
   "ingredients": [
     "minecolonies:bell_pepper",
     "minecolonies:bell_pepper",

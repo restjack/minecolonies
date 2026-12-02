@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:eggdrop_soup"
+        "recipe": "minecolonies:eggdrop_soup"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

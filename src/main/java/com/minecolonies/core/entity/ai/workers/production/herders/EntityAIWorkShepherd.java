@@ -1,5 +1,4 @@
 package com.minecolonies.core.entity.ai.workers.production.herders;
-import net.minecraft.world.item.component.SwingAnimation;
 
 import com.minecolonies.api.entity.ai.statemachine.AITarget;
 import com.minecolonies.api.entity.ai.statemachine.states.IAIState;
@@ -132,7 +131,7 @@ public class EntityAIWorkShepherd extends AbstractEntityAIHerder<JobShepherd, Bu
             int enchantmentLevel = worker.getMainHandItem().getEnchantmentLevel(Utils.getRegistryValue(Enchantments.FORTUNE, world));
             enchantmentLevel *= Math.max(1.0, (getPrimarySkillLevel() / 5.0));
 
-            worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+            worker.swing(InteractionHand.MAIN_HAND);
 
             final List<ItemStack> items = new ArrayList<>();
             if (!this.world.isClientSide())
@@ -142,12 +141,12 @@ public class EntityAIWorkShepherd extends AbstractEntityAIHerder<JobShepherd, Bu
 
                 for (int j = 0; j < qty; ++j)
                 {
-                    items.add(new ItemStack(Blocks.WOOL.pick(sheep.getColor())));
+                    items.add(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(sheep.getColor().getName() + "_wool"))));
                 }
             }
 
             sheep.playSound(SoundEvents.SHEEP_SHEAR, 1.0F, 1.0F);
-            new LocalizedParticleEffectMessage(new ItemStack(Blocks.WOOL.pick(sheep.getColor())), sheep.getOnPos().above()).sendToTrackingEntity(worker);
+            new LocalizedParticleEffectMessage(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(sheep.getColor().getName() + "_wool"))), sheep.getOnPos().above()).sendToTrackingEntity(worker);
             dyeSheepChance(sheep);
 
             CitizenItemUtils.damageItemInHand(worker, InteractionHand.MAIN_HAND, 1);

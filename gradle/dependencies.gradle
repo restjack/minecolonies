@@ -27,7 +27,7 @@ dependencies {
     implementation('com.ldtteam:blockui:0.0.1-local')
     implementation('com.ldtteam:structurize:0.0.1-local')
     implementation('com.ldtteam:multipiston:0.0.1-local')
-    implementation('com.dtteam.dynamictrees:dynamictrees-neoforge-26.1.2:1.8.0')
+    implementation('com.dtteam.dynamictrees:dynamictrees-neoforge-26.1.2:1.8.0') { transitive = false }
 
     compileOnly 'mezz.jei:jei-26.1.2-neoforge-api:29.54.0.123'
     runtimeOnly 'mezz.jei:jei-26.1.2-neoforge:29.54.0.123'

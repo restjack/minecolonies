@@ -1,5 +1,4 @@
 package com.minecolonies.core.util;
-import net.minecraft.world.level.block.entity.SignTextSlot;
 
 import com.ldtteam.domumornamentum.block.IMateriallyTexturedBlock;
 import com.ldtteam.structurize.blueprints.v1.Blueprint;
@@ -34,7 +33,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.GlazedTerracottaBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.entity.BlockEntityTypes;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
@@ -251,11 +250,11 @@ public final class WorkerUtil
                         final CompoundTag teData = te.getTileEntityData();
                         final Identifier teId = teData == null ? null : Identifier.tryParse(teData.getStringOr("id", ""));
                         final BlockEntityType<?> teType = teId == null ? null : BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(teId);
-                        if (teType == BlockEntityTypes.SIGN || teType == BlockEntityTypes.HANGING_SIGN)
+                        if (teType == BlockEntityType.SIGN || teType == BlockEntityType.HANGING_SIGN)
                         {
                             if (BlockEntity.loadStatic(te.getPos(), te.getState(), te.getTileEntityData(), level.registryAccess()) instanceof SignBlockEntity sign)
                             {
-                                if (sign.getText(SignTextSlot.FRONT).getMessages(false).get(0).getString().equals(LEVEL_SIGN_TEXT))
+                                if (sign.getFrontText().getMessage(0, false).getString().equals(LEVEL_SIGN_TEXT))
                                 {
                                     // try to make an anchor in 0,0,0 instead of the middle of the structure
                                     return pos.subtract(structure.getPrimaryBlockOffset()).offset(localPos);
@@ -287,15 +286,14 @@ public final class WorkerUtil
             {
                 final BlockState blockState = world.getBlockState(levelSignPos);
 
-                final SignText text = SignText.EMPTY.asMutable()
-                    .setLine(0, Component.translatableEscape(MINER_MINE_NODE).append(": " + levelId))
-                    .setLine(1, Component.literal("Y: " + (level.getDepth() + 1)))
-                    .setLine(2, Component.translatableEscape(MINER_NODES).append(": " + level.getNumberOfBuiltNodes()))
-                    .setLine(3, Component.literal(""))
-                    .asImmutable();
+                final SignText text = new SignText()
+                    .setMessage(0, Component.translatableEscape(MINER_MINE_NODE).append(": " + levelId))
+                    .setMessage(1, Component.literal("Y: " + (level.getDepth() + 1)))
+                    .setMessage(2, Component.translatableEscape(MINER_NODES).append(": " + level.getNumberOfBuiltNodes()))
+                    .setMessage(3, Component.literal(""));
 
-                teLevelSign.setText(text, SignTextSlot.FRONT);
-                teLevelSign.setText(text, SignTextSlot.BACK);
+                teLevelSign.setText(text, true);
+                teLevelSign.setText(text, false);
 
                 teLevelSign.setChanged();
                 world.sendBlockUpdated(levelSignPos, blockState, blockState, 3);

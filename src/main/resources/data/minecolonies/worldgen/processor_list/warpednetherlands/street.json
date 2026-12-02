@@ -3,7 +3,9 @@
     {
       "rules": [
         {
-          "output_state": "minecraft:netherrack",
+          "output_state": {
+            "Name": "minecraft:netherrack"
+          },
           "input_predicate": {
             "block": "structurize:blocksolidsubstitution",
             "predicate_type": "minecraft:block_match"
@@ -14,10 +16,10 @@
         },
         {
           "output_state": {
-            "id": "minecraft:lava",
-            "properties": {
+            "Properties": {
               "level": "0"
-            }
+            },
+            "Name": "minecraft:lava"
           },
           "input_predicate": {
             "block": "minecraft:netherrack",
@@ -30,10 +32,10 @@
         },
         {
           "output_state": {
-            "id": "minecraft:lava",
-            "properties": {
+            "Properties": {
               "level": "0"
-            }
+            },
+            "Name": "minecraft:lava"
           },
           "input_predicate": {
             "block": "minecraft:netherrack",
@@ -48,8 +50,10 @@
       "processor_type": "minecraft:rule"
     },
     {
-      "blocks": [
-        "structurize:blocksubstitution"
+      "blocks":[
+        {
+          "Name":"structurize:blocksubstitution"
+        }
       ],
       "processor_type": "minecraft:block_ignore"
     }

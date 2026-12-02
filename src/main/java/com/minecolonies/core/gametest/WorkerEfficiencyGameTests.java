@@ -45,7 +45,7 @@ public final class WorkerEfficiencyGameTests
     static final int HEIGHT = 5;
     static final Block BUILD_BLOCK = Blocks.STONE_BRICKS;
     static final int SPARE = 24;
-    static final Block WOOL_BLOCK = Blocks.WOOL.pick(DyeColor.WHITE);
+    static final Block WOOL_BLOCK = Blocks.WHITE_WOOL;
 
     // ------------------------------------------------------------------ fixture
 
@@ -529,7 +529,7 @@ public final class WorkerEfficiencyGameTests
             {
                 for (int z = 0; z < SIZE; z++)
                 {
-                    helper.setBlock(rel.offset(x, 0, z), Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState());
+                    helper.setBlock(rel.offset(x, 0, z), Blocks.WHITE_WOOL.defaultBlockState());
                     helper.setBlock(rel.offset(x, 1, z), Blocks.STONE.defaultBlockState());
                 }
             }

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutgatehouse"
+        "recipe": "minecolonies:blockhutgatehouse"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

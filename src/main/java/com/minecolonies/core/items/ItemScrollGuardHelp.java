@@ -25,7 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.equine.Llama;
@@ -72,7 +72,7 @@ public class ItemScrollGuardHelp extends AbstractItemScroll
         if (world.getRandom().nextInt(10) == 0 || colony.getWorld() != world)
         {
             // Fail
-            final Llama entity = EntityTypes.LLAMA.create(world, EntitySpawnReason.EVENT);
+            final Llama entity = EntityType.LLAMA.create(world, EntitySpawnReason.EVENT);
             entity.setPos(player.getX(), player.getY(), player.getZ());
             world.addFreshEntity(entity);
             player.sendOverlayMessage(Component.translatableEscape(

@@ -1,5 +1,4 @@
 package com.minecolonies.core.entity.ai.workers.guard;
-import net.minecraft.world.item.component.SwingAnimation;
 
 import com.minecolonies.core.entity.ai.combat.ServerDamageHelper;
 
@@ -199,7 +198,7 @@ public class MeleeCombatAI extends AttackMoveAI<EntityCitizen>
             moveInAttackPosition(target);
         }
 
-        user.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+        user.swing(InteractionHand.MAIN_HAND, false);
         user.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, (float) BASIC_VOLUME, (float) SoundUtils.getRandomPitch(user.getRandom()));
 
         final double damageToBeDealt = getAttackDamage();
@@ -276,9 +275,7 @@ public class MeleeCombatAI extends AttackMoveAI<EntityCitizen>
                     livingentity.knockback(
                       2F,
                       Mth.sin(livingentity.getYRot() * ((float) Math.PI)),
-                      (-Mth.cos(livingentity.getYRot() * ((float) Math.PI))),
-                      source,
-                      (float) damageToBeDealt);
+                      (-Mth.cos(livingentity.getYRot() * ((float) Math.PI))));
                     ServerDamageHelper.apply(livingentity, source, (float) (damageToBeDealt / entities.size()));
                 }
             }

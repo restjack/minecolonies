@@ -385,7 +385,7 @@ public class InventoryCitizen implements IItemHandlerModifiable, Nameable
     {
         // ItemStack#hurtAndBreak asks the item's own damageItem hook itself (and then applies Unbreaking): asking it here too would run a
         // mod item's hook twice and make it wear faster than for a player.
-        return wearInventoryItem(slot, stack -> stack.hurtAndBreak(amount, (ServerLevel) entityIn.level(), entityIn, onBroken));
+        return wearInventoryItem(slot, stack -> stack.hurtAndBreak(amount, (ServerLevel) entityIn.level(), entityIn, item -> { if (onBroken != null) onBroken.accept(stack); }));
     }
 
     /**

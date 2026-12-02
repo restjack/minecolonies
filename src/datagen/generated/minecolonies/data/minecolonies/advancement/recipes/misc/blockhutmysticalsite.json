@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutmysticalsite"
+        "recipe": "minecolonies:blockhutmysticalsite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

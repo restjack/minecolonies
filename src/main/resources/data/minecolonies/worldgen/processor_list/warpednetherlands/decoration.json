@@ -3,7 +3,9 @@
     {
       "rules": [
         {
-          "output_state": "minecraft:netherrack",
+          "output_state": {
+            "Name": "minecraft:netherrack"
+          },
           "input_predicate": {
             "block": "structurize:blocksolidsubstitution",
             "predicate_type": "minecraft:block_match"
@@ -13,11 +15,13 @@
           }
         },
         {
-          "output_state": "minecraft:netherrack",
+          "output_state": {
+            "Name": "minecraft:netherrack"
+          },
           "input_predicate": {
             "block": "minecraft:dirt",
             "predicate_type": "minecraft:random_block_match",
-            "probability": 0.15
+            "probability":0.15
           },
           "location_predicate": {
             "predicate_type": "minecraft:always_true"
@@ -27,8 +31,10 @@
       "processor_type": "minecraft:rule"
     },
     {
-      "blocks": [
-        "structurize:blocksubstitution"
+      "blocks":[
+        {
+          "Name":"structurize:blocksubstitution"
+        }
       ],
       "processor_type": "minecraft:block_ignore"
     },

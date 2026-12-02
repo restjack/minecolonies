@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:cooked_rice"
+        "recipe": "minecolonies:cooked_rice"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

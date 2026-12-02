@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutcowboy"
+        "recipe": "minecolonies:blockhutcowboy"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

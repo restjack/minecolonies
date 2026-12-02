@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:soy_cream_cheese"
+        "recipe": "minecolonies:soy_cream_cheese"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

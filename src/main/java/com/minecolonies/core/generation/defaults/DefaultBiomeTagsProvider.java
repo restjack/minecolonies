@@ -80,8 +80,7 @@ public class DefaultBiomeTagsProvider extends BiomeTagsProvider
             Biomes.RIVER,
             Biomes.SUNFLOWER_PLAINS,
             Biomes.SWAMP,
-            Biomes.PALE_GARDEN,
-            Biomes.DAPPLED_FOREST);
+            Biomes.PALE_GARDEN);
 
         tag(ModTags.humidBiomes)
           .addTags(BiomeTags.IS_JUNGLE)

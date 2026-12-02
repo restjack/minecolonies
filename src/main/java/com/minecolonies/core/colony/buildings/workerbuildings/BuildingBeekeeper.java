@@ -24,7 +24,6 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.ItemTags;
 import com.ldtteam.structurize.api.util.Tuple;
 import net.minecraft.world.entity.animal.Animal;
@@ -78,7 +77,7 @@ public class BuildingBeekeeper extends AbstractBuilding
         super(c, l);
         keepX.put(stack -> Items.SHEARS == stack.getItem(), new Tuple<>(1, true));
         keepX.put(stack -> Items.GLASS_BOTTLE == stack.getItem(), new Tuple<>(4, true));
-        keepX.put(stack -> stack.is(BlockItemTags.FLOWERS.item()), new Tuple<>(STACKSIZE,true));
+        keepX.put(stack -> stack.is(ItemTags.FLOWERS), new Tuple<>(STACKSIZE,true));
     }
 
     /**

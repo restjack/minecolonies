@@ -1,16 +1,22 @@
 {
   "processors": [
     {
-      "blocks": [
-        "structurize:blocksubstitution",
-        "minecolonies:blockwaypoint"
+      "blocks":[
+        {
+          "Name":"structurize:blocksubstitution"
+        },
+        {
+          "Name":"minecolonies:blockwaypoint"
+        }
       ],
       "processor_type": "minecraft:block_ignore"
     },
     {
       "rules": [
         {
-          "output_state": "minecraft:dirt",
+          "output_state": {
+            "Name": "minecraft:dirt"
+          },
           "input_predicate": {
             "block": "structurize:blocksolidsubstitution",
             "predicate_type": "minecraft:block_match"
@@ -20,7 +26,9 @@
           }
         },
         {
-          "output_state": "minecraft:cobweb",
+          "output_state": {
+            "Name": "minecraft:cobweb"
+          },
           "input_predicate": {
             "block": "minecraft:oak_planks",
             "probability": 0.02,
@@ -31,7 +39,9 @@
           }
         },
         {
-          "output_state": "minecraft:cobweb",
+          "output_state": {
+            "Name": "minecraft:cobweb"
+          },
           "input_predicate": {
             "block": "minecraft:oak_log",
             "probability": 0.02,
@@ -42,7 +52,9 @@
           }
         },
         {
-          "output_state": "minecraft:air",
+          "output_state": {
+            "Name": "minecraft:air"
+          },
           "input_predicate": {
             "block": "minecraft:oak_planks",
             "probability": 0.03,
@@ -53,7 +65,9 @@
           }
         },
         {
-          "output_state": "minecraft:air",
+          "output_state": {
+            "Name": "minecraft:air"
+          },
           "input_predicate": {
             "block": "minecraft:oak_stairs",
             "probability": 0.2,
@@ -64,7 +78,9 @@
           }
         },
         {
-          "output_state": "minecraft:air",
+          "output_state": {
+            "Name": "minecraft:air"
+          },
           "input_predicate": {
             "block": "minecraft:spruce_stairs",
             "probability": 0.2,
@@ -79,18 +95,20 @@
     },
     {
       "rules": [
-        {
-          "output_state": "minecraft:grass_block",
-          "input_predicate": {
-            "block": "minecraft:dirt",
-            "probability": 0.25,
-            "predicate_type": "minecraft:random_block_match"
-          },
-          "location_predicate": {
-            "predicate_type": "minecraft:always_true"
-          }
+       {
+        "output_state": {
+          "Name": "minecraft:grass_block"
+        },
+        "input_predicate": {
+          "block": "minecraft:dirt",
+          "probability": 0.25,
+          "predicate_type": "minecraft:random_block_match"
+        },
+        "location_predicate": {
+          "predicate_type": "minecraft:always_true"
         }
-      ],
+      }
+    ],
       "processor_type": "minecraft:rule"
     }
   ]

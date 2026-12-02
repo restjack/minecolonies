@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:supplycampdeployer"
+        "recipe": "minecolonies:supplycampdeployer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

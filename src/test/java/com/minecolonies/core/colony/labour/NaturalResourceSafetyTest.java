@@ -102,7 +102,7 @@ public class NaturalResourceSafetyTest
     @Test
     public void reasonEnumsKeepTheirConstants()
     {
-        assertEquals(List.of("NONE", "NO_WORKERS", "NO_SITE", "NO_TOOL", "NO_DESTINATION", "DESTINATION_FULL", "INVENTORY_FULL", "LABOUR_OFF", "COVERED"),
+        assertEquals(List.of("NONE", "NO_WORKERS", "NO_SITE", "NO_TOOL", "NO_DESTINATION", "DESTINATION_FULL", "INVENTORY_FULL", "LABOUR_OFF", "COVERED", "NO_PLACE"),
           java.util.Arrays.stream(DirectedOrder.Why.values()).map(Enum::name).toList());
         assertEquals(List.of("LABOUR_OFF", "NO_CITIZEN", "NOT_ELIGIBLE", "BAD_AMOUNT", "BAD_AREA", "AREA_OUTSIDE", "COVERED", "NO_TOOL", "NO_DESTINATION",
           "DESTINATION_FULL", "CAP", "TOO_MANY"), java.util.Arrays.stream(DirectedOrders.Refusal.values()).map(Enum::name).toList());

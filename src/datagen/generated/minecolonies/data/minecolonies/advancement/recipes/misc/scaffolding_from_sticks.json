@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:scaffolding_from_sticks"
+        "recipe": "minecolonies:scaffolding_from_sticks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

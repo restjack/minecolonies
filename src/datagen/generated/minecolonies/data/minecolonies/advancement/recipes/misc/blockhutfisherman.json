@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutfisherman"
+        "recipe": "minecolonies:blockhutfisherman"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

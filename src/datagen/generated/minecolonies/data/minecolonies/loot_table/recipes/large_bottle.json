@@ -1,6 +1,7 @@
 {
   "pools": [
     {
+      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:empty",
@@ -14,7 +15,7 @@
           "weight": 100
         }
       ],
-      "rolls": 1
+      "rolls": 1.0
     }
   ],
   "random_sequence": "minecolonies:recipes/large_bottle"

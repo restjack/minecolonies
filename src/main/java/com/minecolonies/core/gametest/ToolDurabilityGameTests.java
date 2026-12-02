@@ -32,7 +32,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
@@ -395,7 +395,7 @@ public final class ToolDurabilityGameTests
         }
 
         @Override
-        public <T extends LivingEntity> int damageItem(final ItemStack stack, final int amount, @Nullable final T entity, final Consumer<ItemStack> onBroken)
+        public <T extends LivingEntity> int damageItem(final ItemStack stack, final int amount, @Nullable final T entity, final Consumer<Item> onBroken)
         {
             damageHooks++;
             return amount;
@@ -596,7 +596,7 @@ public final class ToolDurabilityGameTests
                   player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(weapon));
                   for (int i = 0; i < attacks; i++)
                   {
-                      final var zombie = spawnTestMob(level, EntityTypes.ZOMBIE, anchor.offset(1, 0, 0));
+                      final var zombie = spawnTestMob(level, EntityType.ZOMBIE, anchor.offset(1, 0, 0));
                       try
                       {
                           attack.invoke(combat, zombie);
@@ -606,7 +606,7 @@ public final class ToolDurabilityGameTests
                           throw new IllegalStateException(e);
                       }
                       zombie.discard();
-                      final var target = spawnTestMob(level, EntityTypes.ZOMBIE, anchor.offset(0, 0, 3));
+                      final var target = spawnTestMob(level, EntityType.ZOMBIE, anchor.offset(0, 0, 3));
                       target.setHealth(target.getMaxHealth());
                       player.resetAttackStrengthTicker();
                       player.setPos(target.getX() - 1.0D, target.getY(), target.getZ());
@@ -707,8 +707,8 @@ public final class ToolDurabilityGameTests
                   guard.setHealth(guard.getMaxHealth());
                   player.setHealth(player.getMaxHealth());
                   // attackers two blocks in front (south) of each
-                  final var onGuard = spawnTestMob(level, EntityTypes.ZOMBIE, guard.blockPosition().offset(0, 0, 2));
-                  final var onPlayer = spawnTestMob(level, EntityTypes.ZOMBIE, player.blockPosition().offset(0, 0, 2));
+                  final var onGuard = spawnTestMob(level, EntityType.ZOMBIE, guard.blockPosition().offset(0, 0, 2));
+                  final var onPlayer = spawnTestMob(level, EntityType.ZOMBIE, player.blockPosition().offset(0, 0, 2));
                   guard.hurtServer(level, level.damageSources().mobAttack(onGuard), hit);
                   player.hurtServer(level, level.damageSources().mobAttack(onPlayer), hit);
                   onGuard.discard();
@@ -810,7 +810,7 @@ public final class ToolDurabilityGameTests
                   guard.getInventoryCitizen().forceArmorStackToSlot(slots[i], new ItemStack(pieces[i]));
                   player.setItemSlot(slots[i], new ItemStack(pieces[i]));
               }
-              final var zombie = spawnTestMob(level, EntityTypes.ZOMBIE, guard.blockPosition().offset(0, 0, 3));
+              final var zombie = spawnTestMob(level, EntityType.ZOMBIE, guard.blockPosition().offset(0, 0, 3));
               final float hit = 4.0F;
               final List<Object[]> sources = sourceList.apply(level, zombie);
               final int[] done = {0};

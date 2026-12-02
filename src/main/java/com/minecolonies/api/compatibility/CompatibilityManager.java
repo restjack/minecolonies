@@ -36,7 +36,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -690,7 +689,7 @@ public class CompatibilityManager implements ICompatibilityManager
      */
     private void discoverBeekeeperFlowers(final ItemStack item, final Set<ItemStorage> tempFlowers)
     {
-        if (item.is(BlockItemTags.FLOWERS.item()))
+        if (item.is(ItemTags.FLOWERS))
         {
             tempFlowers.add(new ItemStorage(item));
         }
@@ -787,7 +786,7 @@ public class CompatibilityManager implements ICompatibilityManager
      */
     private void discoverFuel(final Level level, final ItemStack stack)
     {
-        if (stack.has(DataComponents.COOKING_FUEL))
+        if (level.fuelValues().isFuel(stack))
         {
             fuel.add(new ItemStorage(stack));
         }
@@ -844,10 +843,7 @@ public class CompatibilityManager implements ICompatibilityManager
         {
             Compatibility.dynamicTreesCompat = new DynamicTreeCompat();
         }
-        if (ModList.get().isLoaded("treechop"))
-        {
-            Compatibility.treeChop = new com.minecolonies.api.compatibility.treechop.TreeChopCompat();
-        }
+        // 26.1.2 backport: TreeChopCompat removed (no TreeChop build on the classpath); TreeChopProxy reports TreeChop absent.
     }
 
     @Override

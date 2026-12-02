@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:colony_banner"
+        "recipe": "minecolonies:colony_banner"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

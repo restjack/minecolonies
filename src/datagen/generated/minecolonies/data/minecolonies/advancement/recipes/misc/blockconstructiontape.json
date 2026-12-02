@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockconstructiontape"
+        "recipe": "minecolonies:blockconstructiontape"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

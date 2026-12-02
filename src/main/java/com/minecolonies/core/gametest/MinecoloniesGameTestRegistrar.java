@@ -308,7 +308,7 @@ public final class MinecoloniesGameTestRegistrar implements Consumer<RegisterGam
                 final var data = withSkyAccess(longIsolatedColonyData(event, name, 30_000));
                 event.registerTest(Identifier.fromNamespaceAndPath(Constants.MOD_ID, name),
                   info -> new MinecoloniesGameTestInstance(info, SharedHostForestryGameTests::run),
-                  new TestData<>(data.environment(), data.dimension(), Identifier.fromNamespaceAndPath(Constants.MOD_ID, "gametest/forestry_perf_plot"),
+                  new TestData<>(data.environment(), Identifier.fromNamespaceAndPath(Constants.MOD_ID, "gametest/forestry_perf_plot"),
                     data.maxTicks(), data.setupTicks(), data.required(), data.rotation(), data.manualOnly(), data.maxAttempts(), data.requiredSuccesses(), true, data.padding()));
             }
             if (groups.contains("forestry_perf"))
@@ -317,7 +317,7 @@ public final class MinecoloniesGameTestRegistrar implements Consumer<RegisterGam
                 final var data = withSkyAccess(longIsolatedColonyData(event, name, 30_000));
                 event.registerTest(Identifier.fromNamespaceAndPath(Constants.MOD_ID, name),
                   info -> new MinecoloniesGameTestInstance(info, ForestryPerformanceGameTests::run),
-                  new TestData<>(data.environment(), data.dimension(), Identifier.fromNamespaceAndPath(Constants.MOD_ID, "gametest/forestry_perf_plot"),
+                  new TestData<>(data.environment(), Identifier.fromNamespaceAndPath(Constants.MOD_ID, "gametest/forestry_perf_plot"),
                     data.maxTicks(), data.setupTicks(), data.required(), data.rotation(), data.manualOnly(), data.maxAttempts(), data.requiredSuccesses(), true, data.padding()));
             }
             if (groups.contains("social_probe"))
@@ -465,11 +465,6 @@ public final class MinecoloniesGameTestRegistrar implements Consumer<RegisterGam
           Identifier.fromNamespaceAndPath(Constants.MOD_ID, "rack_inventory_round_trip"),
           info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::rackInventoryRoundTrip),
           data);
-        // NF48: ModEquipmentTypes.simulateBlockTransform on NeoForge .48's holder-based DataMapHooks transformer lookup.
-        event.registerTest(
-          Identifier.fromNamespaceAndPath(Constants.MOD_ID, "equipment_simulate_block_transform"),
-          info -> new MinecoloniesGameTestInstance(info, EquipmentTransformGameTests::simulateBlockTransform),
-          data);
         event.registerTest(
           Identifier.fromNamespaceAndPath(Constants.MOD_ID, "production_courier_builder"),
           info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::productionCourierBuilder),
@@ -531,10 +526,6 @@ public final class MinecoloniesGameTestRegistrar implements Consumer<RegisterGam
         event.registerTest(
           Identifier.fromNamespaceAndPath(Constants.MOD_ID, "multipiston_recipe_and_loot"),
           info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::multipistonRecipeAndLoot),
-          data);
-        event.registerTest(
-          Identifier.fromNamespaceAndPath(Constants.MOD_ID, "compostable_items"),
-          info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::compostableItems),
           data);
         event.registerTest(
           Identifier.fromNamespaceAndPath(Constants.MOD_ID, "compat_sync_round_trip"),
@@ -669,10 +660,6 @@ public final class MinecoloniesGameTestRegistrar implements Consumer<RegisterGam
           info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::domumCycledMaterialCache),
           data);
         event.registerTest(
-          Identifier.fromNamespaceAndPath(Constants.MOD_ID, "legacy_config_migration"),
-          info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::legacyConfigMigration),
-          data);
-        event.registerTest(
           Identifier.fromNamespaceAndPath(Constants.MOD_ID, "block_models_no_item_geometry"),
           info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::blockModelsNoItemGeometry),
           data);
@@ -683,10 +670,6 @@ public final class MinecoloniesGameTestRegistrar implements Consumer<RegisterGam
         event.registerTest(
           Identifier.fromNamespaceAndPath(Constants.MOD_ID, "blockui_vanilla_text_colors"),
           info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::blockuiVanillaTextColors),
-          data);
-        event.registerTest(
-          Identifier.fromNamespaceAndPath(Constants.MOD_ID, "dynamictrees_worldgen_read_zone"),
-          info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::dynamicTreesWorldgenReadZone),
           data);
         event.registerTest(
           Identifier.fromNamespaceAndPath(Constants.MOD_ID, "structurize_blueprint_bed_block_entities"),
@@ -769,10 +752,6 @@ public final class MinecoloniesGameTestRegistrar implements Consumer<RegisterGam
           info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::copperEquipmentLevels),
           data);
         event.registerTest(
-          Identifier.fromNamespaceAndPath(Constants.MOD_ID, "lumberjack_new_trees"),
-          info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::lumberjackNewTrees),
-          isolatedColonyData(event, "lumberjack_new_trees"));
-        event.registerTest(
           Identifier.fromNamespaceAndPath(Constants.MOD_ID, "guard_ignores_protected_creaking"),
           info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::guardIgnoresProtectedCreaking),
           isolatedColonyData(event, "guard_ignores_protected_creaking"));
@@ -781,14 +760,6 @@ public final class MinecoloniesGameTestRegistrar implements Consumer<RegisterGam
           info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::floristNewFlowers),
           // Its row of composted dirt is wider than the empty structure; the plot keeps neighbouring tests off it.
           plotData(environment));
-        event.registerTest(
-          Identifier.fromNamespaceAndPath(Constants.MOD_ID, "composter_new_plants"),
-          info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::composterNewPlants),
-          data);
-        event.registerTest(
-          Identifier.fromNamespaceAndPath(Constants.MOD_ID, "crop_biome_tags_new_biomes"),
-          info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::cropBiomeTagsNewBiomes),
-          data);
         event.registerTest(
           Identifier.fromNamespaceAndPath(Constants.MOD_ID, "copper_light_decorations"),
           info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::copperLightDecorations),
@@ -803,16 +774,8 @@ public final class MinecoloniesGameTestRegistrar implements Consumer<RegisterGam
           data);
         registerChairExpiry(event);
         event.registerTest(
-          Identifier.fromNamespaceAndPath(Constants.MOD_ID, "wool_concrete_stairs_fit"),
-          info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::woolConcreteStairsFit),
-          data);
-        event.registerTest(
           Identifier.fromNamespaceAndPath(Constants.MOD_ID, "sawmill_learns_shelf"),
           info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::sawmillLearnsShelf),
-          data);
-        event.registerTest(
-          Identifier.fromNamespaceAndPath(Constants.MOD_ID, "straw_bed_not_colony_bed"),
-          info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::strawBedNotColonyBed),
           data);
         event.registerTest(
           Identifier.fromNamespaceAndPath(Constants.MOD_ID, "fletcher_saddle_harness"),
@@ -1803,7 +1766,7 @@ public final class MinecoloniesGameTestRegistrar implements Consumer<RegisterGam
      */
     private static TestData<Holder<TestEnvironmentDefinition<?>>> withSkyAccess(final TestData<Holder<TestEnvironmentDefinition<?>>> data)
     {
-        return new TestData<>(data.environment(), data.dimension(), data.structure(), data.maxTicks(), data.setupTicks(), data.required(), data.rotation(),
+        return new TestData<>(data.environment(), data.structure(), data.maxTicks(), data.setupTicks(), data.required(), data.rotation(),
           data.manualOnly(), data.maxAttempts(), data.requiredSuccesses(), true, data.padding());
     }
 

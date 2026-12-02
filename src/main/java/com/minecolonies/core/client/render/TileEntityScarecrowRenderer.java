@@ -32,11 +32,10 @@ public class TileEntityScarecrowRenderer
     private static final int ROTATION = 180;
     private static final int BASIC_ROTATION = 90;
 
-    // MC 26.x: Model.renderType(Identifier) takes a full texture path (not an atlas sprite like the 1.21 Material did).
     private static final Identifier SCARECROW_A =
-        Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/block/blockscarecrowpumpkin.png");
+        Identifier.fromNamespaceAndPath(Constants.MOD_ID, "block/blockscarecrowpumpkin");
     private static final Identifier SCARECROW_B =
-        Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/block/blockscarecrownormal.png");
+        Identifier.fromNamespaceAndPath(Constants.MOD_ID, "block/blockscarecrownormal");
 
     private final ScarecrowModel model;
 
@@ -98,8 +97,8 @@ public class TileEntityScarecrowRenderer
     {
         poseStack.pushPose();
         poseStack.translate(BLOCK_MIDDLE, Y_OFFSET, BLOCK_MIDDLE);
-        poseStack.rotate(Axis.ZP.rotationDegrees(ROTATION));
-        poseStack.rotate(Axis.YP.rotationDegrees(rotationDegrees(state.facing)));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(ROTATION));
+        poseStack.mulPose(Axis.YP.rotationDegrees(rotationDegrees(state.facing)));
 
         collector.order(0).submitModel(
             model,
@@ -108,7 +107,8 @@ public class TileEntityScarecrowRenderer
             state.scarecrowType == ScareCrowType.PUMPKINHEAD ? SCARECROW_A : SCARECROW_B,
             LightCoordsUtil.pack(state.blockLight, state.skyLight),
             OverlayTexture.NO_OVERLAY,
-            0);
+            0,
+            null);
 
         submitLantern(state, poseStack, collector);
         poseStack.popPose();
@@ -136,7 +136,7 @@ public class TileEntityScarecrowRenderer
         }
 
         poseStack.pushPose();
-        poseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
         poseStack.translate(0.6F, -0.6F, -0.375F);
         poseStack.scale(0.75F, 0.65F, 0.75F);
         state.lanternModel.submitMultiLayer(

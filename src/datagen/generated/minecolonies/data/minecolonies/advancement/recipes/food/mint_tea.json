@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:mint_tea"
+        "recipe": "minecolonies:mint_tea"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

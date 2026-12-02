@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutsmeltery"
+        "recipe": "minecolonies:blockhutsmeltery"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

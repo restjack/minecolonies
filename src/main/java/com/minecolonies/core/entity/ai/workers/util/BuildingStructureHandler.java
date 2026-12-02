@@ -1,5 +1,4 @@
 package com.minecolonies.core.entity.ai.workers.util;
-import net.minecraft.world.item.component.SwingAnimation;
 
 import com.ldtteam.structurize.placement.structure.AbstractStructureHandler;
 import com.ldtteam.structurize.util.BlockUtils;
@@ -190,7 +189,7 @@ public class BuildingStructureHandler<J extends AbstractJobStructure<?, J>, B ex
             EntityNavigationUtils.walkAwayFrom(structureAI.getWorker(), worldPos, 1, 1.0);
         }
 
-        structureAI.getWorker().swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+        structureAI.getWorker().swing(InteractionHand.MAIN_HAND, false);
     }
 
     @Nullable

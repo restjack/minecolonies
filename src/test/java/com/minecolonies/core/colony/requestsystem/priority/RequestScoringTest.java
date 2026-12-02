@@ -42,8 +42,8 @@ public class RequestScoringTest
     @Test
     public void waitBreaksTiesInsideAClassAndDistanceOnlyTheRest()
     {
-        // The older request wins even when it is further away...
-        assertTrue(score(NORMAL, 5, 20 * 60, 400) > score(NORMAL, 5, 20 * 59, 1));
+        // The older request wins even when it is further away (waits count in whole 45 s buckets since R13)...
+        assertTrue(score(NORMAL, 5, 20 * 90, 400) > score(NORMAL, 5, 20 * 44, 1));
         // ... but waits within the same second are the same wait, and then the nearer one wins.
         assertTrue(score(NORMAL, 5, 20 * 60, 4) > score(NORMAL, 5, 20 * 60 + 19, 400));
         assertEquals(score(NORMAL, 5, 20 * 60, 4), score(NORMAL, 5, 20 * 60 + 10, 4));

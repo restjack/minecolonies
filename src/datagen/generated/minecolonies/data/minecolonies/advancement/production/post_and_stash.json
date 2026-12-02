@@ -3,19 +3,23 @@
   "criteria": {
     "postbox": {
       "conditions": {
-        "location": {
-          "type": "minecraft:match_block",
-          "blocks": "minecolonies:blockpostbox"
-        }
+        "location": [
+          {
+            "block": "minecolonies:blockpostbox",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
       },
       "trigger": "minecraft:placed_block"
     },
     "stash": {
       "conditions": {
-        "location": {
-          "type": "minecraft:match_block",
-          "blocks": "minecolonies:blockstash"
-        }
+        "location": [
+          {
+            "block": "minecolonies:blockstash",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
       },
       "trigger": "minecraft:placed_block"
     }

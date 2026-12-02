@@ -8,15 +8,15 @@ import com.minecolonies.api.util.constant.TagConstants;
 import com.minecolonies.core.generation.CompostRecipeBuilder;
 import com.minecolonies.core.recipes.FoodIngredient;
 import com.minecolonies.core.recipes.PlantIngredient;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.triggers.Criterion;
-import net.minecraft.advancements.triggers.InventoryChangeTrigger;
-import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.*;
-import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
@@ -24,7 +24,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.Tags;
@@ -43,13 +42,29 @@ import static com.minecolonies.api.util.constant.Constants.MOD_ID;
 public class DefaultRecipeProvider extends RecipeProvider
 {
 
-    /**
-     * MC 26.3: recipes (and their unlock advancements) are reloadable-registry bootstraps; register with
-     * {@code RecipeProvider.asBootstrap(DefaultRecipeProvider::new)}.
-     */
-    public DefaultRecipeProvider(final BootstrapContext<Recipe<?>> recipes, final BootstrapContext<Advancement> advancements)
+    public DefaultRecipeProvider(final Provider registries, final RecipeOutput output)
     {
-        super(recipes, advancements);
+        super(registries, output);
+    }
+
+    public static class Runner extends RecipeProvider.Runner
+    {
+        public Runner(final PackOutput packOutput, final CompletableFuture<Provider> registries)
+        {
+            super(packOutput, registries);
+        }
+
+        @Override
+        public String getName()
+        {
+            return "MineColonies Recipes";
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(final Provider registries, final RecipeOutput output)
+        {
+            return new DefaultRecipeProvider(registries, output);
+        }
     }
 
     @Override
@@ -78,7 +93,7 @@ public class DefaultRecipeProvider extends RecipeProvider
 
     private HolderGetter<Item> itemLookup()
     {
-        return items;
+        return registries.lookupOrThrow(Registries.ITEM);
     }
 
     private static ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> recipeKey(@NotNull final Identifier id)
@@ -98,12 +113,12 @@ public class DefaultRecipeProvider extends RecipeProvider
         registerHutRecipe1(recipeOutput, ModBlocks.blockHutHome, Items.TORCH);
         registerHutRecipe3(recipeOutput, ModBlocks.blockHutCombatAcademy, Items.IRON_SWORD);
         registerHutRecipe1(recipeOutput, ModBlocks.blockHutComposter, ModBlocks.blockBarrel);
-        registerHutRecipe1(recipeOutput, ModBlocks.blockHutConcreteMixer, Items.CONCRETE_POWDER.white());
+        registerHutRecipe1(recipeOutput, ModBlocks.blockHutConcreteMixer, Items.WHITE_CONCRETE_POWDER);
         registerHutRecipe1(recipeOutput, ModBlocks.blockHutCook, Items.APPLE);
         registerHutRecipe1(recipeOutput, ModBlocks.blockHutCowboy, Items.BEEF);
         registerHutRecipe1(recipeOutput, ModBlocks.blockHutDeliveryman, Items.LEATHER_BOOTS);
         registerHutRecipe1x2(recipeOutput, ModBlocks.blockHutDeliveryman, Items.IRON_BOOTS, "iron");
-        registerHutRecipe1(recipeOutput, ModBlocks.blockHutDyer, Items.DYE.red());
+        registerHutRecipe1(recipeOutput, ModBlocks.blockHutDyer, Items.RED_DYE);
         registerHutRecipe1(recipeOutput, ModBlocks.blockHutEnchanter, Items.ENCHANTING_TABLE);
         registerHutRecipe1(recipeOutput, ModBlocks.blockHutFarmer, Items.WOODEN_HOE);
         registerHutRecipe1x2(recipeOutput, ModBlocks.blockHutFarmer, Items.STONE_HOE, "stone");
@@ -585,7 +600,7 @@ public class DefaultRecipeProvider extends RecipeProvider
                 .pattern("CCC")
                 .define('A', Items.IRON_SWORD)
                 .define('B', ModBlocks.blockHutGuardTower)
-                .define('X', Items.BANNER.yellow())
+                .define('X', Items.YELLOW_BANNER)
                 .define('C', Items.BOW)
                 .unlockedBy("has_items", hasAllOf(itemLookup(), buildTool.get(), ModBlocks.blockHutGuardTower))
                 .save(recipeOutput);

@@ -19,7 +19,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -409,7 +408,7 @@ public final class CitizenLife
     {
         say(raw);
         lineHeldUntil = now() + SPEECH_TICKS;
-        citizen.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+        citizen.swing(InteractionHand.MAIN_HAND, false);
         if (citizen.onGround())
         {
             citizen.getJumpControl().jump();

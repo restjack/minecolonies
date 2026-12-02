@@ -21,7 +21,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 
 import java.util.concurrent.atomic.AtomicInteger;
@@ -264,7 +263,7 @@ public class CitizenSnack
         }
         final ItemStack food = citizen.getInventoryCitizen().getStackInSlot(slot);
         final Item item = food.getItem();
-        citizen.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+        citizen.swing(InteractionHand.MAIN_HAND, false);
         citizen.playSound(SoundEvents.GENERIC_EAT.value(), (float) BASIC_VOLUME, (float) SoundUtils.getRandomPitch(citizen.getRandom()));
         new ItemParticleEffectMessage(food.copy(), citizen.getX(), citizen.getY(), citizen.getZ(), citizen.getXRot(), citizen.getYRot(), citizen.getEyeHeight()).sendToTrackingEntity(citizen);
         ItemStackUtils.consumeFood(food, citizen, null);

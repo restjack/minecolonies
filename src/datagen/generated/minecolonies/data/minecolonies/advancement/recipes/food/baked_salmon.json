@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:baked_salmon"
+        "recipe": "minecolonies:baked_salmon"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

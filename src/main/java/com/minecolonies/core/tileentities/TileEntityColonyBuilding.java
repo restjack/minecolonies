@@ -1,5 +1,4 @@
 package com.minecolonies.core.tileentities;
-import net.minecraft.world.level.block.entity.SignTextSlot;
 
 import com.ldtteam.structurize.util.RotationMirror;
 import com.ldtteam.structurize.blueprints.v1.Blueprint;
@@ -483,20 +482,19 @@ public class TileEntityColonyBuilding extends AbstractTileEntityColonyBuilding i
                             final BlockEntity blockEntity = colony.getWorld().getBlockEntity(buildingSignPos);
                             if (blockEntity instanceof SignBlockEntity signBlockEntity)
                             {
-                                // MC 26.3: SignText is immutable; build it through SignText.Mutable.
-                                final SignText.Mutable signText = SignText.EMPTY.asMutable();
+                                SignText signText = new SignText();
                                 final String nameText = Component.translatable(buildingView.getBuildingDisplayName()).getString();
 
                                 final List<FormattedText> lines = Minecraft.getInstance().font.getSplitter().splitLines(nameText, 60, Style.EMPTY);
                                 int i;
                                 for (i = 0; i < Math.min(lines.size(), 3); i++)
                                 {
-                                    signText.setLine(i, Component.literal(lines.get(i).getString()));
+                                    signText = signText.setMessage(i, Component.literal(lines.get(i).getString()));
                                 }
 
-                                signText.setLine(i, Component.literal(buildingView.getBuildingLevel() + ""));
-                                signBlockEntity.setText(signText.asImmutable(), SignTextSlot.FRONT);
-                                signBlockEntity.setText(signText.asImmutable(), SignTextSlot.BACK);
+                                signText = signText.setMessage(i, Component.literal(buildingView.getBuildingLevel() + ""));
+                                signBlockEntity.setText(signText, true);
+                                signBlockEntity.setText(signText, false);
                             }
                         }
                     }

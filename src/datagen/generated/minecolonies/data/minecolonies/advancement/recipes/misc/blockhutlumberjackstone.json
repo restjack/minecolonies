@@ -16,7 +16,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:blockhutlumberjackstone"
+        "recipe": "minecolonies:blockhutlumberjackstone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

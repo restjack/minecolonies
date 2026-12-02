@@ -1,15 +1,19 @@
 {
   "processors": [
     {
-      "blocks": [
-        "structurize:blocksubstitution"
+      "blocks":[
+        {
+          "Name":"structurize:blocksubstitution"
+        }
       ],
       "processor_type": "minecraft:block_ignore"
     },
     {
       "rules": [
         {
-          "output_state": "minecraft:sand",
+          "output_state": {
+            "Name": "minecraft:sand"
+          },
           "input_predicate": {
             "block": "structurize:blocksolidsubstitution",
             "predicate_type": "minecraft:block_match"

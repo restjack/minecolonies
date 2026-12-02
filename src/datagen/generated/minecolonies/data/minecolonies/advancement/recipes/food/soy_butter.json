@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecolonies:soy_butter"
+        "recipe": "minecolonies:soy_butter"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

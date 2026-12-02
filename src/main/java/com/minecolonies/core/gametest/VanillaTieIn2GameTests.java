@@ -186,7 +186,7 @@ public final class VanillaTieIn2GameTests
         final FakePlayer owner = FakePlayerFactory.getMinecraft(level);
         ChunkDataHelper.claimBuildingChunks((Colony) f.colony, true, hut.getID(), 1, hut.getCorners());
 
-        final List<Block> variants = Blocks.COPPER_CHEST.asList();
+        final List<Block> variants = List.of(Blocks.COPPER_CHEST, Blocks.EXPOSED_COPPER_CHEST, Blocks.WEATHERED_COPPER_CHEST, Blocks.OXIDIZED_COPPER_CHEST, Blocks.WAXED_COPPER_CHEST, Blocks.WAXED_EXPOSED_COPPER_CHEST, Blocks.WAXED_WEATHERED_COPPER_CHEST, Blocks.WAXED_OXIDIZED_COPPER_CHEST);
         helper.assertTrue(variants.size() == 8, "fixture: 4 oxidation stages, waxed and not: " + variants.size());
         for (final Block block : variants)
         {
@@ -351,7 +351,7 @@ public final class VanillaTieIn2GameTests
         final AbstractBuildingContainer hut = (AbstractBuildingContainer) f.builder;
         final FakePlayer owner = FakePlayerFactory.getMinecraft(level);
         ChunkDataHelper.claimBuildingChunks((Colony) f.colony, true, hut.getID(), 1, hut.getCorners());
-        final Block copper = Blocks.COPPER_CHEST.asList().get(0);
+        final Block copper = Blocks.COPPER_CHEST;
         final BlockPos a = hut.getCorners().getA();
         final BlockPos b = hut.getCorners().getB();
         final int minX = Math.min(a.getX(), b.getX());
@@ -458,7 +458,7 @@ public final class VanillaTieIn2GameTests
         final AbstractBuildingContainer hut = (AbstractBuildingContainer) f.builder;
         final FakePlayer owner = FakePlayerFactory.getMinecraft(level);
         ChunkDataHelper.claimBuildingChunks((Colony) f.colony, true, hut.getID(), 1, hut.getCorners());
-        final BlockState single = Blocks.COPPER_CHEST.asList().get(0).defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH);
+        final BlockState single = Blocks.COPPER_CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH);
         final ItemStorage iron = new ItemStorage(new ItemStack(Items.IRON_INGOT));
 
         final int top = Math.max(hut.getCorners().getA().getY(), hut.getCorners().getB().getY()) + 4;
@@ -571,7 +571,7 @@ public final class VanillaTieIn2GameTests
 
         // the copper chest fingerprint sees components: a renamed stack of equal count resyncs the view
         final BlockPos c = hut.getID().south();
-        level.setBlockAndUpdate(c, Blocks.COPPER_CHEST.asList().get(0).defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
+        level.setBlockAndUpdate(c, Blocks.COPPER_CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
         helper.assertTrue(hut.addCopperChest(c, level), "fixture: a listed copper chest");
         final ChestBlockEntity chest = BuildingContainers.copperChest(level.getBlockEntity(c));
         final ItemStack named = new ItemStack(Items.IRON_INGOT, 3);

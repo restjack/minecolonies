@@ -1,6 +1,6 @@
 package com.minecolonies.core.entity.ai.combat;
 
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 
 import net.minecraft.world.entity.EntitySpawnReason;
 
@@ -67,7 +67,7 @@ public class CombatUtils
         }
         else if (rangedWeaponItem instanceof TridentItem)
         {
-            arrowEntity = EntityTypes.TRIDENT.create(shooter.level(), EntitySpawnReason.EVENT);
+            arrowEntity = EntityType.TRIDENT.create(shooter.level(), EntitySpawnReason.EVENT);
         }
 
         arrowEntity.setOwner(shooter);

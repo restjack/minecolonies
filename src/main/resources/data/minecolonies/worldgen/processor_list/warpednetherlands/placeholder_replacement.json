@@ -3,7 +3,9 @@
     {
       "rules": [
         {
-          "output_state": "minecraft:netherrack",
+          "output_state": {
+            "Name": "minecraft:netherrack"
+          },
           "input_predicate": {
             "block": "structurize:blocksolidsubstitution",
             "predicate_type": "minecraft:block_match"
@@ -13,7 +15,9 @@
           }
         },
         {
-          "output_state": "minecraft:cobweb",
+          "output_state": {
+            "Name": "minecraft:cobweb"
+          },
           "input_predicate": {
             "block": "minecraft:netherrack",
             "probability": 0.08,
@@ -24,7 +28,9 @@
           }
         },
         {
-          "output_state": "minecraft:cobweb",
+          "output_state": {
+            "Name": "minecraft:cobweb"
+          },
           "input_predicate": {
             "block": "minecraft:netherrack",
             "probability": 0.04,
@@ -35,7 +41,9 @@
           }
         },
         {
-          "output_state": "minecraft:cobweb",
+          "output_state": {
+            "Name": "minecraft:cobweb"
+          },
           "input_predicate": {
             "block": "minecraft:netherrack",
             "probability": 0.02,
@@ -49,11 +57,14 @@
       "processor_type": "minecraft:rule"
     },
     {
-      "blocks": [
-        "structurize:blocksubstitution",
-        "minecolonies:blockwaypoint"
+      "blocks":[
+        {
+          "Name":"structurize:blocksubstitution"
+        },
+        {
+          "Name":"minecolonies:blockwaypoint"
+        }
       ],
       "processor_type": "minecraft:block_ignore"
-    }
-  ]
+    }  ]
 }

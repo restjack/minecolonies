@@ -79,12 +79,12 @@ public class WorldEventContext
             checkNearbyColony(clientLevel);
         }
 
-        try (final Gizmos.TemporaryCollection ignored = mc.levelRenderer.collectPerFrameRenderThreadGizmos())
+        try (final Gizmos.TemporaryCollection ignored = mc.levelRenderer.collectPerFrameGizmos())
         {
             ColonyBlueprintRenderer.renderBlueprints(this);
 
             bufferSource = WorldRenderMacros.getBufferSource();
-            final Vec3 cameraPosition = mc.gameRenderer.mainCamera().position();
+            final Vec3 cameraPosition = mc.gameRenderer.getMainCamera().position();
             poseStack.pushPose();
             poseStack.translate(-cameraPosition.x(), -cameraPosition.y(), -cameraPosition.z());
             renderOverlays();
