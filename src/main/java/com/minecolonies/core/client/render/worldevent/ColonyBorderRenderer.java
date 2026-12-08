@@ -113,19 +113,19 @@ public class ColonyBorderRenderer
 
             if (north)
             {
-                addChunkTicks(buffer, isPlayerChunkZ, minX, maxX, minY, maxZ, minZ, true, color);
+                addChunkTicks(buffer, isPlayerChunkZ, minX, maxX, minY, maxY, minZ, true, color);
             }
             if (south)
             {
-                addChunkTicks(buffer, isPlayerChunkZ, minX, maxX, minY, maxZ, maxZ, true, color);
+                addChunkTicks(buffer, isPlayerChunkZ, minX, maxX, minY, maxY, maxZ, true, color);
             }
             if (west)
             {
-                addChunkTicks(buffer, isPlayerChunkX, minZ, maxZ, minY, maxZ, minX, false, color);
+                addChunkTicks(buffer, isPlayerChunkX, minZ, maxZ, minY, maxY, minX, false, color);
             }
             if (east)
             {
-                addChunkTicks(buffer, isPlayerChunkX, minZ, maxZ, minY, maxZ, maxX, false, color);
+                addChunkTicks(buffer, isPlayerChunkX, minZ, maxZ, minY, maxY, maxX, false, color);
             }
         });
     }
