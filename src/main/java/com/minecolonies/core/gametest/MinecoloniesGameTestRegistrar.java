@@ -560,6 +560,10 @@ public final class MinecoloniesGameTestRegistrar implements Consumer<RegisterGam
           info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::domumPlacementGhost),
           data);
         event.registerTest(
+          Identifier.fromNamespaceAndPath(Constants.MOD_ID, "domum_requested_stack_matches_crafted"),
+          info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::domumRequestedStackMatchesCrafted),
+          data);
+        event.registerTest(
           Identifier.fromNamespaceAndPath(Constants.MOD_ID, "container_contents_drop_on_break"),
           info -> new MinecoloniesGameTestInstance(info, MinecoloniesGameTests::containerContentsDropOnBreak),
           data);

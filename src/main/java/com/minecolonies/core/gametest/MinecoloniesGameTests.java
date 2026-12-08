@@ -3001,6 +3001,40 @@ public final class MinecoloniesGameTests
     }
 
     /**
+     * Regression fixture: the stack a builder requests for a placed Domum Ornamentum block must equal the
+     * Architect's Cutter output (same item, same texture-data component). The port wrote the materials into
+     * BLOCK_ENTITY_DATA only, so requests showed random materials and never matched the crafted item.
+     */
+    public static void domumRequestedStackMatchesCrafted(final GameTestHelper helper)
+    {
+        final Block frame = com.ldtteam.domumornamentum.block.ModBlocks.getInstance().getTimberFrames().get(2);
+        final com.ldtteam.domumornamentum.client.model.data.MaterialTextureData.Builder builder =
+          com.ldtteam.domumornamentum.client.model.data.MaterialTextureData.builder();
+        final Block[] skins = {Blocks.COAL_BLOCK, Blocks.DARK_OAK_PLANKS};
+        int skin = 0;
+        for (final com.ldtteam.domumornamentum.block.IMateriallyTexturedBlockComponent component :
+          ((com.ldtteam.domumornamentum.block.IMateriallyTexturedBlock) frame).getComponents())
+        {
+            builder.setComponent(component.getId(), skins[skin++ % skins.length]);
+        }
+        final ItemStack crafted = new ItemStack(frame);
+        crafted.set(com.ldtteam.domumornamentum.component.ModDataComponents.TEXTURE_DATA.get(), builder.build());
+
+        final BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, frame);
+        final net.minecraft.world.level.block.entity.BlockEntity be = helper.getBlockEntity(pos, net.minecraft.world.level.block.entity.BlockEntity.class);
+        be.applyComponentsFromItemStack(crafted);
+
+        final ItemStack requested = com.minecolonies.core.placementhandlers.DoBlockPlacementHandler.getCorrectDOItem(
+          com.ldtteam.domumornamentum.util.BlockUtils.getMaterializedItemStack(be, helper.getLevel().registryAccess()), be.getBlockState(), true);
+        if (!ItemStack.isSameItemSameComponents(requested, crafted))
+        {
+            throw helper.assertionException("requested " + requested.getComponentsPatch() + " != crafted " + crafted.getComponentsPatch());
+        }
+        helper.succeed();
+    }
+
+    /**
      * Regression fixture for Domum Ornamentum material tinting (review DPT-C02).
      * A block skinned with grass/leaves must take the skin's tint, not white. The
      * fixture resolves each retextured quad's tint index the way the renderer
