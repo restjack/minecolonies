@@ -32,7 +32,7 @@ dependencies {
     compileOnly 'mezz.jei:jei-26.1.2-neoforge-api:29.54.0.123'
     runtimeOnly 'mezz.jei:jei-26.1.2-neoforge:29.54.0.123'
 
-    compileOnly 'info.journeymap:journeymap-api-neoforge:26.2-2.0.0'
+    compileOnly 'info.journeymap:journeymap-api-neoforge:2.0.0-26.1'
 
     testImplementation 'junit:junit:4.13.2'
 }

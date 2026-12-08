@@ -13,7 +13,7 @@ import journeymap.api.v2.client.entity.WrappedEntity;
 import journeymap.api.v2.client.event.EntityRadarUpdateEvent;
 import journeymap.api.v2.client.event.MappingEvent;
 import journeymap.api.v2.client.event.RegistryEvent;
-import journeymap.api.v2.common.Context;
+import journeymap.api.v2.client.display.Context;
 import journeymap.api.v2.common.JourneyMapPlugin;
 import journeymap.api.v2.common.event.ClientEventRegistry;
 import net.minecraft.ChatFormatting;
