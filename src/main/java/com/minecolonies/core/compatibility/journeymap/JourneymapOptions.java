@@ -1,6 +1,6 @@
 package com.minecolonies.core.compatibility.journeymap;
 
-import journeymap.api.v2.common.option.*;
+import journeymap.api.v2.client.option.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.TextColor;
 import org.jetbrains.annotations.NotNull;
@@ -45,64 +45,79 @@ public class JourneymapOptions
         this.raiders = new EnumOption<>(category, "raiders", prefix + "raiders", RaiderColor.HOSTILE).setSortOrder(303);
     }
 
+    /**
+     * JourneyMap binds an option's config only once it loads addon options; until then get() would NPE.
+     */
+    private static <T> T get(@NotNull final Option<T> option)
+    {
+        try
+        {
+            return option.get();
+        }
+        catch (final NullPointerException e)
+        {
+            return option.getDefaultValue();
+        }
+    }
+
     public static BorderStyle getBorderFullscreenStyle(@NotNull final Optional<JourneymapOptions> options)
     {
-        return options.map(o -> o.borderFullscreenStyle.get()).orElse(BorderStyle.FILLED);
+        return options.map(o -> get(o.borderFullscreenStyle)).orElse(BorderStyle.FILLED);
     }
 
     public static BorderStyle getBorderMinimapStyle(@NotNull final Optional<JourneymapOptions> options)
     {
-        return options.map(o -> o.borderMinimapStyle.get()).orElse(BorderStyle.FRAMED);
+        return options.map(o -> get(o.borderMinimapStyle)).orElse(BorderStyle.FRAMED);
     }
 
     public static boolean getDeathpoints(@NotNull final Optional<JourneymapOptions> options)
     {
-        return options.map(o -> o.deathpoints.get()).orElse(true);
+        return options.map(o -> get(o.deathpoints)).orElse(true);
     }
 
     public static boolean getShowColonyName(@NotNull final Optional<JourneymapOptions> options)
     {
-        return options.map(o -> o.colonyname.get()).orElse(true);
+        return options.map(o -> get(o.colonyname)).orElse(true);
     }
 
     public static boolean getShowColonistNameMinimap(@NotNull final Optional<JourneymapOptions> options)
     {
-        return options.map(o -> o.colonistNameMinimap.get()).orElse(true);
+        return options.map(o -> get(o.colonistNameMinimap)).orElse(true);
     }
 
     public static boolean getShowColonistNameFullscreen(@NotNull final Optional<JourneymapOptions> options)
     {
-        return options.map(o -> o.colonistNameFullscreen.get()).orElse(true);
+        return options.map(o -> get(o.colonistNameFullscreen)).orElse(true);
     }
 
     public static boolean getShowColonistTooltip(@NotNull final Optional<JourneymapOptions> options)
     {
-        return options.map(o -> o.colonistTooltips.get()).orElse(true);
+        return options.map(o -> get(o.colonistTooltips)).orElse(true);
     }
 
     public static boolean getShowColonistTeamColour(@NotNull final Optional<JourneymapOptions> options)
     {
-        return options.map(o -> o.colonistTeam.get()).orElse(true);
+        return options.map(o -> get(o.colonistTeam)).orElse(true);
     }
 
     public static boolean getShowGuards(@NotNull final Optional<JourneymapOptions> options)
     {
-        return options.map(o -> o.guards.get()).orElse(true);
+        return options.map(o -> get(o.guards)).orElse(true);
     }
 
     public static boolean getShowCitizens(@NotNull final Optional<JourneymapOptions> options)
     {
-        return options.map(o -> o.citizens.get()).orElse(true);
+        return options.map(o -> get(o.citizens)).orElse(true);
     }
 
     public static boolean getShowVisitors(@NotNull final Optional<JourneymapOptions> options)
     {
-        return options.map(o -> o.visitors.get()).orElse(true);
+        return options.map(o -> get(o.visitors)).orElse(true);
     }
 
     public static RaiderColor getRaiderColor(@NotNull final Optional<JourneymapOptions> options)
     {
-        return options.map(o -> o.raiders.get()).orElse(RaiderColor.HOSTILE);
+        return options.map(o -> get(o.raiders)).orElse(RaiderColor.HOSTILE);
     }
 
     public enum BorderStyle implements KeyedEnum
