@@ -3,10 +3,12 @@ package com.minecolonies.core.network.messages.server.colony.building;
 import com.ldtteam.common.network.PlayMessageType;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
+import com.minecolonies.api.items.ModItems;
 import com.minecolonies.api.util.InventoryUtils;
 import com.minecolonies.api.util.Utils;
 import com.minecolonies.api.util.constant.Constants;
 import com.minecolonies.core.colony.buildings.AbstractBuilding;
+import com.minecolonies.core.colony.buildings.modules.ToolModule;
 import com.minecolonies.core.network.messages.server.AbstractBuildingServerMessage;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -53,6 +55,12 @@ public class GiveToolMessage extends AbstractBuildingServerMessage<AbstractBuild
     @Override
     protected void onExecute(final IPayloadContext ctxIn, final ServerPlayer player, final IColony colony, final AbstractBuilding building)
     {
+        // The permission scepter, or the tool of one of the building's tool windows.
+        if (item != ModItems.permTool && building.getModulesByType(ToolModule.class).stream().noneMatch(module -> module.getTool() == item))
+        {
+            return;
+        }
+
         final ItemStack scepter = InventoryUtils.getOrCreateItemAndPutToHotbarAndSelectOrDrop(item, player, item::getDefaultInstance, true);
         building.writeToItemStack(scepter);
 
