@@ -41,6 +41,7 @@ public class WorldEventContext
     public LocalPlayer clientPlayer;
     public ItemStack mainHandItem;
     public int clientRenderDist;
+    public Vec3 cameraPosition;
 
     @Nullable
     public IColonyView nearestColony;
@@ -84,7 +85,7 @@ public class WorldEventContext
             ColonyBlueprintRenderer.renderBlueprints(this);
 
             bufferSource = WorldRenderMacros.getBufferSource();
-            final Vec3 cameraPosition = mc.gameRenderer.getMainCamera().position();
+            cameraPosition = mc.gameRenderer.getMainCamera().position();
             poseStack.pushPose();
             poseStack.translate(-cameraPosition.x(), -cameraPosition.y(), -cameraPosition.z());
             renderOverlays();

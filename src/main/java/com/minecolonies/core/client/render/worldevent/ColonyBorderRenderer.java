@@ -15,6 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -81,6 +82,7 @@ public class ColonyBorderRenderer
         final Map<Integer, IColour> colonyColours = new HashMap<>();
         final boolean useColonyColour = IMinecoloniesAPI.getInstance().getConfig().getClient().colonyteamborders.get();
         final VertexConsumer buffer = ctx.bufferSource.getBuffer(WorldRenderMacros.LINES);
+        final Vec3 camera = ctx.cameraPosition;
 
         mapToDraw.forEach((chunkPos, colonyId) -> {
             if (colonyId == 0 || chunkPos.x() <= playerChunkPos.x() - playerRenderDist
@@ -106,26 +108,26 @@ public class ColonyBorderRenderer
             final boolean east = mapToDraw.getOrDefault(new ChunkPos(chunkPos.x() + 1, chunkPos.z()), -1) != colonyId;
             final boolean west = mapToDraw.getOrDefault(new ChunkPos(chunkPos.x() - 1, chunkPos.z()), -1) != colonyId;
 
-            addLine(buffer, minX, minY, minZ, minX, maxY, minZ, north || west, color);
-            addLine(buffer, maxX, minY, minZ, maxX, maxY, minZ, north || east, color);
-            addLine(buffer, minX, minY, maxZ, minX, maxY, maxZ, south || west, color);
-            addLine(buffer, maxX, minY, maxZ, maxX, maxY, maxZ, south || east, color);
+            addLine(buffer, camera, minX, minY, minZ, minX, maxY, minZ, north || west, color);
+            addLine(buffer, camera, maxX, minY, minZ, maxX, maxY, minZ, north || east, color);
+            addLine(buffer, camera, minX, minY, maxZ, minX, maxY, maxZ, south || west, color);
+            addLine(buffer, camera, maxX, minY, maxZ, maxX, maxY, maxZ, south || east, color);
 
             if (north)
             {
-                addChunkTicks(buffer, isPlayerChunkZ, minX, maxX, minY, maxY, minZ, true, color);
+                addChunkTicks(buffer, camera, isPlayerChunkZ, minX, maxX, minY, maxY, minZ, true, color);
             }
             if (south)
             {
-                addChunkTicks(buffer, isPlayerChunkZ, minX, maxX, minY, maxY, maxZ, true, color);
+                addChunkTicks(buffer, camera, isPlayerChunkZ, minX, maxX, minY, maxY, maxZ, true, color);
             }
             if (west)
             {
-                addChunkTicks(buffer, isPlayerChunkX, minZ, maxZ, minY, maxY, minX, false, color);
+                addChunkTicks(buffer, camera, isPlayerChunkX, minZ, maxZ, minY, maxY, minX, false, color);
             }
             if (east)
             {
-                addChunkTicks(buffer, isPlayerChunkX, minZ, maxZ, minY, maxY, maxX, false, color);
+                addChunkTicks(buffer, camera, isPlayerChunkX, minZ, maxZ, minY, maxY, maxX, false, color);
             }
         });
     }
@@ -152,7 +154,12 @@ public class ColonyBorderRenderer
         }).argb();
     }
 
+    /**
+     * Adds a line between two world positions. The buffer is submitted relative to the camera, so the camera position is taken off here,
+     * as double, to stay exact far away from 0,0.
+     */
     private static void addLine(final VertexConsumer buffer,
+        final Vec3 camera,
         final int x1,
         final int y1,
         final int z1,
@@ -166,12 +173,13 @@ public class ColonyBorderRenderer
         {
             return;
         }
-        buffer.addVertex(x1, y1, z1).setColor(color);
-        buffer.addVertex(x2, y2, z2).setColor(color);
+        buffer.addVertex((float) (x1 - camera.x()), (float) (y1 - camera.y()), (float) (z1 - camera.z())).setColor(color);
+        buffer.addVertex((float) (x2 - camera.x()), (float) (y2 - camera.y()), (float) (z2 - camera.z())).setColor(color);
     }
 
     @SuppressWarnings("PMD.ExcessiveParameterList")
     private static void addChunkTicks(final VertexConsumer buffer,
+        final Vec3 camera,
         final boolean dense,
         final int from1,
         final int to1,
@@ -186,11 +194,11 @@ public class ColonyBorderRenderer
         {
             if (fixedIsZ)
             {
-                addLine(buffer, value, minY, fixed, value, maxY, fixed, true, color);
+                addLine(buffer, camera, value, minY, fixed, value, maxY, fixed, true, color);
             }
             else
             {
-                addLine(buffer, fixed, minY, value, fixed, maxY, value, true, color);
+                addLine(buffer, camera, fixed, minY, value, fixed, maxY, value, true, color);
             }
         }
     }
