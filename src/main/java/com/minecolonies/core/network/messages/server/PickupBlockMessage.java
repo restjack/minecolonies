@@ -2,6 +2,7 @@ package com.minecolonies.core.network.messages.server;
 
 import com.ldtteam.common.network.AbstractServerPlayMessage;
 import com.ldtteam.common.network.PlayMessageType;
+import com.minecolonies.api.blocks.ModBlocks;
 import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.util.InventoryUtils;
 import com.minecolonies.api.util.MessageUtils;
@@ -24,6 +25,11 @@ import static com.minecolonies.api.util.constant.TranslationConstants.WARNING_BU
 public class PickupBlockMessage extends AbstractServerPlayMessage
 {
     public static final PlayMessageType<?> TYPE = PlayMessageType.forServer(Constants.MOD_ID, "pickup_block", PickupBlockMessage::new);
+
+    /**
+     * How far from the town hall a player may be: block interaction range plus a margin for latency.
+     */
+    private static final double REACH_MARGIN = 4.0;
 
     /**
      * Position the player wants to found the colony at.
@@ -56,6 +62,12 @@ public class PickupBlockMessage extends AbstractServerPlayMessage
             return;
         }
         final Level world = sender.level();
+
+        // The windows with this button are those of a town hall block the player clicked.
+        if (!sender.isWithinBlockInteractionRange(pos, REACH_MARGIN) || world.getBlockState(pos).getBlock() != ModBlocks.blockHutTownHall || !world.mayInteract(sender, pos))
+        {
+            return;
+        }
 
         if (IColonyManager.getInstance().getColonyByPosFromWorld(world, pos) instanceof Colony)
         {
