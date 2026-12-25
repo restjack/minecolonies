@@ -3,7 +3,9 @@ package com.minecolonies.core.network.messages.server.colony.building.fields;
 import com.ldtteam.common.network.AbstractServerPlayMessage;
 import com.ldtteam.common.network.PlayMessageType;
 import com.minecolonies.api.colony.IColony;
+import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.colony.buildingextensions.registry.BuildingExtensionRegistries;
+import com.minecolonies.api.colony.permissions.Action;
 import com.minecolonies.api.util.constant.Constants;
 import com.minecolonies.core.colony.buildingextensions.FarmField;
 import com.minecolonies.core.tileentities.TileEntityScarecrow;
@@ -25,6 +27,11 @@ import static com.minecolonies.core.colony.buildingextensions.FarmField.MAX_RANG
 public class FarmFieldPlotResizeMessage extends AbstractServerPlayMessage
 {
     public static final PlayMessageType<?> TYPE = PlayMessageType.forServer(Constants.MOD_ID, "farm_field_plot_resize", FarmFieldPlotResizeMessage::new);
+
+    /**
+     * How far from the scarecrow a player may be: block interaction range plus a margin for latency.
+     */
+    private static final double REACH_MARGIN = 4.0;
 
     /**
      * The new radius of the field plot.
@@ -57,6 +64,18 @@ public class FarmFieldPlotResizeMessage extends AbstractServerPlayMessage
     @Override
     protected void onExecute(final IPayloadContext ctxIn, final ServerPlayer player)
     {
+        if (!player.isWithinBlockInteractionRange(position, REACH_MARGIN))
+        {
+            return;
+        }
+
+        // The field window opens with a right click on the scarecrow.
+        final IColony colony = IColonyManager.getInstance().getIColony(player.level(), position);
+        if (colony != null && !colony.getPermissions().hasPermission(player, Action.RIGHTCLICK_BLOCK))
+        {
+            return;
+        }
+
         final BlockEntity fieldBlock = player.level().getBlockEntity(position);
         if (fieldBlock instanceof TileEntityScarecrow scarecrow)
         {
@@ -69,7 +88,6 @@ public class FarmFieldPlotResizeMessage extends AbstractServerPlayMessage
             }
 
             scarecrow.setFieldSize(direction, size);
-            final IColony colony = scarecrow.getCurrentColony();
             if (colony != null)
             {
                 colony.getServerBuildingManager()
