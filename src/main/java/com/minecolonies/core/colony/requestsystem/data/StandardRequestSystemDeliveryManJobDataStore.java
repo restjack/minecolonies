@@ -161,7 +161,7 @@ public class StandardRequestSystemDeliveryManJobDataStore implements IRequestSys
             final int ongoingSize = buffer.readInt();
             for (int i = 0; i < ongoingSize; ++i)
             {
-                queue.add(controller.deserialize(buffer));
+                ongoingDeliveries.add(controller.deserialize(buffer));
             }
 
             return new StandardRequestSystemDeliveryManJobDataStore(id, queue, ongoingDeliveries);

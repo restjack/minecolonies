@@ -136,7 +136,7 @@ public class DefaultAdvancementsProvider implements DataProvider
             .display(ModItems.supplyChest,
                 Component.translatableEscape("advancements.minecolonies.root.title"),
                 Component.translatableEscape("advancements.minecolonies.root.description"),
-                Identifier.parse("textures/block/light_gray_wool.png"),
+                Identifier.parse("block/light_gray_wool"),
                 AdvancementType.TASK, true, true, false)
             .addCriterion("supply_ship_placed", PlaceSupplyTriggerInstance.placeSupply())
             .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, GROUP + "root"));
@@ -347,7 +347,7 @@ public class DefaultAdvancementsProvider implements DataProvider
             .display(ModBlocks.blockHutBuilder,
                 Component.translatableEscape("advancements.minecolonies.root.production.title"),
                 Component.translatableEscape("advancements.minecolonies.root.production.description"),
-                Identifier.parse("structurize:textures/block/cactus/cactus_planks.png"),
+                Identifier.parse("structurize:block/cactus/cactus_planks"),
                 AdvancementType.TASK, false, false, false)
             .addCriterion("builders_hut", completeBuildRequest(ModBuildings.builder.get(), 1))
             .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, GROUP + "root"));
@@ -544,7 +544,7 @@ public class DefaultAdvancementsProvider implements DataProvider
             .display(ModBlocks.blockHutBarracks,
                 Component.translatableEscape("advancements.minecolonies.root.military.title"),
                 Component.translatableEscape("advancements.minecolonies.root.military.description"),
-                Identifier.parse("textures/block/stone_bricks.png"),
+                Identifier.parse("block/stone_bricks"),
                 AdvancementType.TASK, true, false, false)
             .addCriterion("guardtower", completeBuildRequest(ModBuildings.guardTower.get(), 1))
             .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, GROUP + "root"));

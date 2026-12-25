@@ -238,9 +238,13 @@
       "details": {
         "item": {
           "components": {
-            "minecraft:item_name": "{\"translate\":\"com.minecolonies.alchemyquestpotion.name\"}",
+            "minecraft:item_name": {
+              "translate": "com.minecolonies.alchemyquestpotion.name"
+            },
             "minecraft:lore": [
-              "{\"translate\":\"com.minecolonies.alchemyquestpotion.lore\"}"
+              {
+                "translate": "com.minecolonies.alchemyquestpotion.lore"
+              }
             ],
             "minecraft:potion_contents": {
               "potion": "minecraft:poison"
