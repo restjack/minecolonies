@@ -20,8 +20,6 @@ import com.ldtteam.structurize.api.compat.itemhandler.wrapper.InvWrapper;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -98,9 +96,9 @@ public class TransferItemsToCitizenRequestMessage extends AbstractColonyServerMe
         }
 
         final boolean isCreative = player.isCreative();
-        if (quantity <= 0 && !isCreative)
+        if (quantity <= 0 || itemStack.isEmpty())
         {
-            Log.getLogger().warn("TransferItemsRequestMessage quantity below 0");
+            Log.getLogger().warn("TransferItemsRequestMessage quantity below 0 or empty stack");
             return;
         }
 
@@ -117,18 +115,6 @@ public class TransferItemsToCitizenRequestMessage extends AbstractColonyServerMe
               InventoryUtils.getItemCountInItemHandler(new InvWrapper(player.getInventory()), stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, itemStack)));
         }
 
-        final List<ItemStack> itemsToPut = new ArrayList<>();
-        int tempAmount = amountToTake;
-
-        while (tempAmount > 0)
-        {
-            final int count = Math.min(itemStack.getMaxStackSize(), tempAmount);
-            final ItemStack stack = itemStack.copy();
-            stack.setCount(count);
-            itemsToPut.add(stack);
-            tempAmount -= count;
-        }
-
         final AbstractEntityCitizen citizen = optionalEntityCitizen.get();
 
         if (!isCreative && MineColonies.getConfig().getServer().debugInventories.get())
@@ -136,27 +122,33 @@ public class TransferItemsToCitizenRequestMessage extends AbstractColonyServerMe
             previousContent = InventoryUtils.getAllItemsForProviders(citizen.getInventoryCitizen(), new InvWrapper(player.getInventory()));
         }
 
-        tempAmount = 0;
-        for (final ItemStack insertStack : itemsToPut)
+        ItemStack remainingItemStack = ItemStack.EMPTY;
+        int tempAmount = amountToTake;
+        while (tempAmount > 0 && remainingItemStack.isEmpty())
         {
-            final ItemStack remainingItemStack = InventoryUtils.addItemStackToItemHandlerWithResult(citizen.getInventoryCitizen(), insertStack);
-            if (!ItemStackUtils.isEmpty(remainingItemStack))
+            // The player's own stack is moved, the one in the message only says what is asked for. Creative players get what they ask for.
+            int slot = -1;
+            final ItemStack insertStack;
+            if (isCreative)
             {
-                tempAmount += (insertStack.getCount() - remainingItemStack.getCount());
-                break;
+                insertStack = itemStack.copyWithCount(Math.min(itemStack.getMaxStackSize(), tempAmount));
             }
-            tempAmount += insertStack.getCount();
-        }
-
-        if (!isCreative)
-        {
-            int amountToRemoveFromPlayer = tempAmount;
-            while (amountToRemoveFromPlayer > 0)
+            else
             {
-                final int slot =
-                  InventoryUtils.findFirstSlotInItemHandlerWith(new InvWrapper(player.getInventory()), stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, itemStack));
-                final ItemStack itemsTaken = player.getInventory().removeItem(slot, amountToRemoveFromPlayer);
-                amountToRemoveFromPlayer -= ItemStackUtils.getSize(itemsTaken);
+                slot = InventoryUtils.findFirstSlotInItemHandlerWith(new InvWrapper(player.getInventory()), stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, itemStack));
+                if (slot == -1)
+                {
+                    break;
+                }
+                insertStack = player.getInventory().removeItem(slot, tempAmount);
+            }
+            final int takenAmount = insertStack.getCount();
+
+            remainingItemStack = InventoryUtils.addItemStackToItemHandlerWithResult(citizen.getInventoryCitizen(), insertStack);
+            tempAmount -= takenAmount - remainingItemStack.getCount();
+            if (!isCreative && !remainingItemStack.isEmpty())
+            {
+                InventoryUtils.returnToSlot(player.getInventory(), slot, remainingItemStack);
             }
         }
 

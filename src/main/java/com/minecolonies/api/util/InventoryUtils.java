@@ -1196,6 +1196,19 @@ public class InventoryUtils
     }
 
     /**
+     * Puts back what is left of a stack that was just taken out of a slot with {@link Inventory#removeItem(int, int)}.
+     *
+     * @param inventory the inventory.
+     * @param slot      the slot the stack was taken from.
+     * @param remaining what is left of the stack.
+     */
+    public static void returnToSlot(@NotNull final Inventory inventory, final int slot, @NotNull final ItemStack remaining)
+    {
+        final ItemStack inSlot = inventory.getItem(slot);
+        inventory.setItem(slot, inSlot.isEmpty() ? remaining : inSlot.copyWithCount(inSlot.getCount() + remaining.getCount()));
+    }
+
+    /**
      * Force stack to provider.
      *
      * @param provider                 {@link ICapabilityProvider} to add itemstack to.

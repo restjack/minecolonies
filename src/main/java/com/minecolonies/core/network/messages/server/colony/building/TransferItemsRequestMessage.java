@@ -80,9 +80,9 @@ public class TransferItemsRequestMessage extends AbstractBuildingServerMessage<I
     @Override
     protected void onExecute(final IPayloadContext ctxIn, final ServerPlayer player, final IColony colony, final IBuilding building)
     {
-        if (quantity <= 0)
+        if (quantity <= 0 || itemStack.isEmpty())
         {
-            Log.getLogger().warn("TransferItemsRequestMessage quantity below 0");
+            Log.getLogger().warn("TransferItemsRequestMessage quantity below 0 or empty stack");
             return;
         }
 
@@ -107,18 +107,32 @@ public class TransferItemsRequestMessage extends AbstractBuildingServerMessage<I
 
         ItemStack remainingItemStack = ItemStack.EMPTY;
         int tempAmount = amountToTake;
-        for (int i = 0; i < Math.max(1, Math.ceil((double) amountToTake/itemStack.getMaxStackSize())); i++)
+        while (tempAmount > 0 && remainingItemStack.isEmpty())
         {
-            final ItemStack itemStackToTake = itemStack.copy();
-            final int insertAmount = Math.min(itemStack.getMaxStackSize(), tempAmount);
-            itemStackToTake.setCount(insertAmount);
-            tempAmount -= insertAmount;
+            // The player's own stack is moved, the one in the message only says what is asked for. Creative players get what they ask for.
+            int slot = -1;
+            final ItemStack itemStackToTake;
+            if (isCreative)
+            {
+                itemStackToTake = itemStack.copyWithCount(Math.min(itemStack.getMaxStackSize(), tempAmount));
+            }
+            else
+            {
+                slot = InventoryUtils.findFirstSlotInItemHandlerWith(new InvWrapper(player.getInventory()),
+                  stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, itemStack, true, true));
+                if (slot == -1)
+                {
+                    break;
+                }
+                itemStackToTake = player.getInventory().removeItem(slot, tempAmount);
+            }
+            final int takenAmount = itemStackToTake.getCount();
 
             remainingItemStack = InventoryUtils.addItemStackToProviderWithResult(building.getTileEntity(), itemStackToTake);
-            if (!remainingItemStack.isEmpty())
+            tempAmount -= takenAmount - remainingItemStack.getCount();
+            if (!isCreative && !remainingItemStack.isEmpty())
             {
-                tempAmount += remainingItemStack.getCount();
-                break;
+                InventoryUtils.returnToSlot(player.getInventory(), slot, remainingItemStack);
             }
         }
 
@@ -127,26 +141,10 @@ public class TransferItemsRequestMessage extends AbstractBuildingServerMessage<I
             MessageUtils.format(Component.translatableEscape("entity.builder.inventoryfull", remainingItemStack.getDisplayName()).withStyle(ChatFormatting.RED)).sendTo(player);
         }
 
-        if (ItemStackUtils.isEmpty(remainingItemStack) || ItemStackUtils.getSize(remainingItemStack) != amountToTake)
+        if (tempAmount < amountToTake)
         {
             //Only doing this at the moment as the additional chest do not detect new content
             building.getTileEntity().setChanged();
-        }
-
-        if (ItemStackUtils.isEmpty(remainingItemStack) || ItemStackUtils.getSize(remainingItemStack) != amountToTake)
-        {
-            if (!isCreative)
-            {
-                int amountToRemoveFromPlayer = amountToTake - tempAmount;
-                while (amountToRemoveFromPlayer > 0)
-                {
-                    final int slot =
-                      InventoryUtils.findFirstSlotInItemHandlerWith(new InvWrapper(player.getInventory()),
-                        stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, itemStack, true, true));
-                    final ItemStack itemsTaken = player.getInventory().removeItem(slot, amountToRemoveFromPlayer);
-                    amountToRemoveFromPlayer -= ItemStackUtils.getSize(itemsTaken);
-                }
-            }
 
             if (attemptResolve)
             {
