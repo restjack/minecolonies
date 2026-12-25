@@ -27,6 +27,8 @@ public final class ModTicketTypeInitializer
                 Registries.TICKET_TYPE,
                 Identifier.fromNamespaceAndPath(Constants.MOD_ID, "initial_chunkload"),
                 () -> {
+                    // Keeps the chunks loaded and simulating, but on purpose without FLAG_KEEP_DIMENSION_ACTIVE: entities and
+                    // block entities stop 300 ticks after the last player left the dimension, as in any other loaded chunk.
                     final TicketType ticketType = new TicketType(0L, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION);
                     ColonyConstants.KEEP_LOADED_TYPE = ticketType;
                     return ticketType;

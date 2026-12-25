@@ -410,6 +410,10 @@ public interface IColony
      * manager is online it has no effect, and it is not saved. It also asks for the colony's building chunks to be
      * force loaded through the existing {@code forceloadcolony} mechanism (same bounds, same config switch), and the
      * state changes at once instead of at the next state check.
+     * <p>
+     * This keeps the colony's own work and its chunks going, not the dimension: Minecraft stops ticking entities and block
+     * entities 300 ticks after the last player left a dimension. While no player is in the colony's dimension its citizens
+     * therefore stand still, even if a manager is online in another dimension.
      *
      * @param forceActive true to keep the colony active, false to release it again (the colony is then active only when a
      *                    player is close, like any colony, and its force load tickets expire).
@@ -433,6 +437,8 @@ public interface IColony
      * {@link #setForceActive(boolean)} the colony also force loads its building chunks (bounded) and is ACTIVE while the
      * driver wants it, with no manager online. It never simulates offline: nothing ticks while the chunks are unloaded.
      * The state changes at once; later changes of {@code wantsActive()} are picked up at the next state check (100 ticks).
+     * Citizens and block entities also need a player in the colony's dimension: without one Minecraft stops ticking them
+     * after 300 ticks, while the colony stays ACTIVE and its chunks stay loaded.
      * The driver is not saved: the owner sets it again after a restart.
      *
      * @param driver the driver, null to remove it.

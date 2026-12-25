@@ -11,6 +11,10 @@ package com.minecolonies.api.colony;
  * existing force load tickets (bounded, behind the {@code forceloadcolony} config) and counts as active while the driver
  * wants the colony active, with no manager online.
  * <p>
+ * An ACTIVE colony is not enough for its citizens to move: Minecraft stops ticking entities and block entities 300 ticks
+ * after the last player left a dimension, and the colony's tickets do not change that. They go on when a player enters the
+ * dimension again.
+ * <p>
  * Called on the server thread at every colony state check (every 100 ticks per colony) and when the force active flag
  * changes; it has to be cheap and must not touch the colony.
  */
