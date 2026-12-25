@@ -103,6 +103,7 @@ public final class AuditFixGameTests
       Map.entry("auditfix_unloaded_racks_not_full", AuditFixGameTests::unloaded_racks_not_full),
       Map.entry("auditfix_courier_list_sync", AuditFixGameTests::courier_list_sync),
       Map.entry("auditfix_quest_potion_and_advancements", AuditFixGameTests::quest_potion_and_advancements),
+      Map.entry("auditfix_quest_reward_twice", AuditFixGameTests::quest_reward_twice),
       Map.entry("auditfix_tall_plant_items", AuditFixGameTests::tall_plant_items),
       Map.entry("auditfix_scan_command_size", AuditFixGameTests::scan_command_size));
 
@@ -411,6 +412,31 @@ public final class AuditFixGameTests
         {
             throw new IllegalStateException(e);
         }
+    }
+
+    /** An item reward is given each time the quest is completed, and what does not fit into the inventory is dropped. */
+    public static void quest_reward_twice(final GameTestHelper helper)
+    {
+        final var reward = new ItemRewardTemplate(new ItemStack(Items.DIAMOND, 3));
+        for (int i = 1; i <= 2; i++)
+        {
+            final ServerPlayer player = makeConnectedSurvivalPlayer(helper);
+            reward.applyReward(null, player, null);
+            helper.assertTrue(player.getInventory().countItem(Items.DIAMOND) == 3, "completion " + i + " gave " + player.getInventory().countItem(Items.DIAMOND) + " of 3");
+        }
+
+        final ServerPlayer full = makeConnectedSurvivalPlayer(helper);
+        for (int slot = 0; slot < full.getInventory().getNonEquipmentItems().size(); slot++)
+        {
+            full.getInventory().setItem(slot, new ItemStack(Items.DIRT, 64));
+        }
+        final BlockPos at = helper.absolutePos(new BlockPos(4, 2, 4));
+        full.teleportTo(at.getX() + 0.5D, at.getY(), at.getZ() + 0.5D);
+        reward.applyReward(null, full, null);
+        final int dropped = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(at).inflate(4))
+          .stream().map(net.minecraft.world.entity.item.ItemEntity::getItem).filter(s -> s.is(Items.DIAMOND)).mapToInt(ItemStack::getCount).sum();
+        helper.assertTrue(full.getInventory().countItem(Items.DIAMOND) + dropped == 3, "a full inventory left " + dropped + " of 3 on the ground");
+        helper.succeed();
     }
 
     /** The potion of the alchemy quest has a translated name and lore, and the background of every advancement tab exists. */

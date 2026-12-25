@@ -46,6 +46,11 @@ public class ItemRewardTemplate implements IQuestRewardTemplate
     @Override
     public void applyReward(final IColony colony, final Player player, final IQuestInstance colonyQuest)
     {
-        player.getInventory().add(item);
+        // A copy: the inventory empties the stack it gets, and the template is used again for the next completion.
+        final ItemStack reward = item.copy();
+        if (!player.getInventory().add(reward))
+        {
+            player.drop(reward, false);
+        }
     }
 }
