@@ -469,6 +469,16 @@ public abstract class AbstractEntityAIStructureWithWorkOrder<J extends AbstractJ
         //noop
     }
 
+    /**
+     * Whether the list of what the build still needs is complete (it is counted over several ticks, and not saved).
+     *
+     * @return true if {@link AbstractBuildingStructureBuilder#getNeededResources()} can be relied on.
+     */
+    protected final boolean isMaterialListComplete()
+    {
+        return recalculated && requestProgress == null && building.getWorkOrder() != null && building.getWorkOrder().isRequested();
+    }
+
     @Override
     public void reduceNeededResources(final ItemStack stack)
     {

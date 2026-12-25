@@ -3,6 +3,9 @@ package com.minecolonies.core.entity.ai.workers.builder;
 import com.ldtteam.structurize.placement.BlockPlacementResult;
 import com.ldtteam.structurize.placement.StructurePhasePlacementResult;
 import com.ldtteam.structurize.placement.StructurePlacer;
+import com.minecolonies.api.colony.requestsystem.request.IRequest;
+import com.minecolonies.api.colony.requestsystem.request.RequestState;
+import com.minecolonies.api.colony.requestsystem.requestable.Stack;
 import com.minecolonies.api.colony.requestsystem.requestable.deliveryman.Delivery;
 import com.minecolonies.api.colony.workorders.IBuilderWorkOrder;
 import com.minecolonies.api.crafting.ItemStorage;
@@ -28,6 +31,7 @@ import com.minecolonies.api.colony.ICitizenData;
 import com.minecolonies.core.colony.buildings.modules.WorkerBuildingModule;
 import com.minecolonies.core.entity.pathfinding.navigation.EntityNavigationUtils;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -2082,6 +2086,42 @@ public class EntityAIStructureBuilder extends AbstractEntityAIStructureWithWorkO
         }
         building.setWaitingFor(waiting);
         return false;
+    }
+
+    @NotNull
+    @Override
+    protected IAIState waitForRequests()
+    {
+        cancelMaterialsNoLongerNeeded();
+        return super.waitForRequests();
+    }
+
+    /**
+     * While the lead waits for materials his helpers go on: they can place the last blocks he asked the materials for, or hand him what he needs. Then
+     * nothing is left to build that the delivery is for, and it may never come, so the lead does not wait for it.
+     */
+    private void cancelMaterialsNoLongerNeeded()
+    {
+        if (leadCollab() == null || !isMaterialListComplete())
+        {
+            return;
+        }
+        final ICitizenData citizen = worker.getCitizenData();
+        for (final IRequest<?> request : List.copyOf(building.getOpenRequests(citizen.getId())))
+        {
+            if (citizen.isRequestAsync(request.getId()) || !(request.getRequest() instanceof Stack wanted) || wanted.getStack().is(Items.SCAFFOLDING))
+            {
+                continue;
+            }
+            final Predicate<ItemStack> kind = sameAs(wanted.getStack());
+            final int carried = InventoryUtils.getItemCountInItemHandler(worker.getInventoryCitizen(), kind);
+            final int needed = building.getNeededResources().values().stream().filter(r -> kind.test(r.getItemStack())).mapToInt(ItemStorage::getAmount).sum();
+            final int forThisBlock = building.getWaitingFor().entrySet().stream().filter(e -> kind.test(e.getKey().getItemStack())).mapToInt(Map.Entry::getValue).sum();
+            if (carried >= needed && (carried == 0 || carried >= forThisBlock))
+            {
+                building.getColony().getRequestManager().updateRequestState(request.getId(), RequestState.CANCELLED);
+            }
+        }
     }
 
     @Override

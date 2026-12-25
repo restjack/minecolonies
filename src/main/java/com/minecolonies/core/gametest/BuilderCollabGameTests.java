@@ -593,6 +593,55 @@ public final class BuilderCollabGameTests
     }
 
     /**
+     * The lead runs out of bricks and asks for more, which nobody has. While he waits, helpers place the rest of the floor: nothing is left that the bricks
+     * are for, so he drops the request and finishes the order.
+     */
+    public static void leadGoesOnWhenHelpersFinish(final GameTestHelper helper)
+    {
+        BuilderCollab.overrideForTests(false, 3, 10_000, 10, 100_000, 8, 2400);
+        scene(helper, "C1 lead goes on", live -> {
+            final int missing = 10;
+            live.stock(live.a, BUILD_ITEM, SIZE * SIZE - missing);
+            final WorkOrderDecoration order = live.order("goeson", new BlockPos(24, 1, 10), BUILD_BLOCK, SIZE, live.a);
+            final boolean[] waited = {false};
+            final int[] waitedPolls = {0};
+            final java.util.function.BooleanSupplier leadWaits = () -> live.placements.size() == SIZE * SIZE - missing && live.count(BUILD_ITEM) == 0
+                && live.a.getOpenRequests(live.ca.getId()).stream().anyMatch(r -> !live.ca.isRequestAsync(r.getId()) && r.getRequest() instanceof Stack stack && stack.getStack().is(BUILD_ITEM));
+            poll(live, 30_000, () -> {
+                if (!waited[0] && leadWaits.getAsBoolean())
+                {
+                    // He needs the bricks: the request stays.
+                    if (waitedPolls[0]++ < 15)
+                    {
+                        return false;
+                    }
+                    waited[0] = true;
+                    for (int x = 0; x < SIZE; x++)
+                    {
+                        for (int z = 0; z < SIZE; z++)
+                        {
+                            final BlockPos pos = order.getLocation().offset(x, 0, z);
+                            if (!live.level.getBlockState(pos).is(BUILD_BLOCK))
+                            {
+                                live.level.setBlock(pos, BUILD_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+                                live.a.reduceNeededResource(new ItemStack(BUILD_ITEM), 1);
+                                order.getCollab().blockProcessed();
+                            }
+                        }
+                    }
+                }
+                return live.colony.getWorkManager().getWorkOrder(order.getID()) == null && idle(live);
+            }, () -> {
+                helper.assertTrue(waited[0], "fixture: the lead never waited for bricks");
+                helper.assertTrue(floorBuilt(live, order, BUILD_BLOCK, SIZE), "floor not complete");
+                helper.assertTrue(live.a.getOpenRequests(live.ca.getId()).stream().noneMatch(r -> r.getRequest() instanceof Stack stack && stack.getStack().is(BUILD_ITEM)),
+                  "the request for the bricks is still open");
+                finish(live);
+            }, () -> describe(live, order));
+        });
+    }
+
+    /**
      * A new order arrives while a builder helps: he hands off (leases back, materials back in the lead's hut) and leads the new order.
      */
     public static void newOrderTakesTheHelper(final GameTestHelper helper)
@@ -983,7 +1032,7 @@ public final class BuilderCollabGameTests
      * The whole thing with the request system: the warehouse holds exactly the bricks of a 12x12 floor plus 24 that a rival request
      * (another hut) asks for at the same time as the lead's hut asks for the floor's materials; two builders build the floor, a courier
      * carries. Every position is placed once, the floor is complete, the rival gets its 24, and not a single brick is gained or lost.
-     * The helper's claims show in the ledger's history and none is left.
+     * No claim of the helper is left.
      */
     public static void helperAndRivalRequestShareTheWarehouse(final GameTestHelper helper)
     {
@@ -1040,10 +1089,8 @@ public final class BuilderCollabGameTests
                 final ReservationLedger ledger = f.ledger();
                 helper.assertTrue(ledger.whoHolds(s -> true).stream().noneMatch(r -> r.reason() == ReservationReason.BUILD_ASSIST), "a helper's claim is left: " + ledger.all());
                 final List<LedgerEvent> events = ledger.history(BRICKS);
-                helper.assertTrue(events.stream().anyMatch(e -> e.op() == LedgerEvent.Op.RESERVE && e.reason() == ReservationReason.BUILD_ASSIST),
-                  "the helper never claimed bricks in the ledger (" + events.size() + " events)");
-                helper.assertTrue(events.stream().anyMatch(e -> e.op() == LedgerEvent.Op.COMMIT && e.reason() == ReservationReason.BUILD_ASSIST),
-                  "the helper never took claimed bricks (" + events.size() + " events)");
+                // Whether the helper claims bricks in the hut and takes them, or gets them from the lead at the site, depends on who is there first;
+                // the claims themselves are checked in assistClaimsOnTheLedger.
                 Log.getLogger().info("C1 rs rival: ledger events={} rival request {}", events.size(), f.describe(rivalRequest));
                 RsFlags.overrideReservations(null);
                 RsFlags.overrideSmartRetry(null);
