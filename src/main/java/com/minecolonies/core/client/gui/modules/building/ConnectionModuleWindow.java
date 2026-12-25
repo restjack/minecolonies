@@ -106,13 +106,11 @@ public class ConnectionModuleWindow extends AbstractBuildingWindow<IBuildingView
     private void teleportToColony(@NotNull final Button button)
     {
         final ColonyConnection connectedColonyData = getColonyDataFromPane(button);
-        final int dist = (int) BlockPosUtil.dist(connectedColonyData.pos, buildingView.getPosition());
-        final int itemCount = externalPlayer ? dist/125 : 0;
 
         new WindowConfirm(this,
             () ->
             {
-                new TeleportToColonyMessage(mc.level.dimension(), connectedColonyData.id, connectedColonyData.pos, buildingView.getColony().getID(), itemCount).sendToServer();
+                new TeleportToColonyMessage(mc.level.dimension(), connectedColonyData.id, connectedColonyData.pos, buildingView.getColony().getID()).sendToServer();
                 close();
             },
         Component.translatable("com.minecolonies.coremod.gui.townhall.tp", connectedColonyData.name).getString(), "").open();
@@ -149,7 +147,7 @@ public class ConnectionModuleWindow extends AbstractBuildingWindow<IBuildingView
                 rowPane.findPaneOfTypeByID("state", Text.class).setText(Component.translatable(colonyData.diplomacyStatus.translationKey()));
 
                 final int dist = (int) BlockPosUtil.dist(colonyData.pos, buildingView.getPosition());
-                final int itemCount = dist/125;
+                final int itemCount = dist / TeleportToColonyMessage.BLOCKS_PER_NUGGET;
                 final ItemIcon itemIcon = rowPane.findPaneOfTypeByID("icon", ItemIcon.class);
                     if (externalPlayer)
                 {
