@@ -1,6 +1,8 @@
 package com.minecolonies.api.util;
 
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -36,8 +38,8 @@ public final class BufUtils
 
     public static <B extends FriendlyByteBuf, T, C extends Collection<T>> C readCollection(@NotNull final B buf, @NotNull final IntFunction<C> factory, @NotNull final Function<B, T> reader)
     {
-        final int size = buf.readVarInt();
-        final C collection = factory.apply(size);
+        final int size = readSize(buf);
+        final C collection = factory.apply(Math.min(size, ByteBufCodecs.MAX_INITIAL_COLLECTION_SIZE));
         for (int i = 0; i < size; i++)
         {
             collection.add(reader.apply(buf));
@@ -65,13 +67,26 @@ public final class BufUtils
 
     public static <B extends FriendlyByteBuf, K, V> Map<K, V> readMap(@NotNull final B buf, @NotNull final Function<B, K> keyReader, @NotNull final Function<B, V> valueReader)
     {
-        final int size = buf.readVarInt();
-        final Map<K, V> map = new HashMap<>(size);
+        final int size = readSize(buf);
+        final Map<K, V> map = new HashMap<>(Math.min(size, ByteBufCodecs.MAX_INITIAL_COLLECTION_SIZE));
         for (int i = 0; i < size; i++)
         {
             final K key = keyReader.apply(buf);
             map.put(key, valueReader.apply(buf));
         }
         return map;
+    }
+
+    /**
+     * Reads the size prefix. It comes from the sender: it is no reason to reserve memory before the elements are there.
+     */
+    private static int readSize(@NotNull final FriendlyByteBuf buf)
+    {
+        final int size = buf.readVarInt();
+        if (size < 0)
+        {
+            throw new DecoderException("Negative collection size: " + size);
+        }
+        return size;
     }
 }

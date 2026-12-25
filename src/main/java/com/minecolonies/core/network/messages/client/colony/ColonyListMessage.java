@@ -7,7 +7,9 @@ import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.util.constant.Constants;
 import com.minecolonies.core.client.gui.map.WindowColonyMap;
+import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -27,8 +29,12 @@ public class ColonyListMessage extends AbstractPlayMessage
     /**
      * List of colonies
      */
-    private final List<IColony>    colonies;
-    private final List<ColonyInfo> colonyInfo;
+    private final List<IColony> colonies;
+
+    /**
+     * The received list, read by the client only: what a client sends is just the request for it.
+     */
+    private final byte[] received;
 
     public ColonyListMessage()
     {
@@ -42,14 +48,23 @@ public class ColonyListMessage extends AbstractPlayMessage
     {
         super(TYPE);
         this.colonies = colonies;
-        this.colonyInfo = null;
+        this.received = null;
     }
 
     protected ColonyListMessage(@NotNull final RegistryFriendlyByteBuf buf, final PlayMessageType<?> type)
     {
         super(buf, type);
         colonies = null;
-        colonyInfo = BufUtils.readList(buf, b -> {
+        received = new byte[buf.readableBytes()];
+        buf.readBytes(received);
+    }
+
+    /**
+     * Reads the received list.
+     */
+    private List<ColonyInfo> readColonies()
+    {
+        return BufUtils.readList(new FriendlyByteBuf(Unpooled.wrappedBuffer(received)), b -> {
             final ColonyInfo info = new ColonyInfo(b.readInt());
             info.center = b.readBlockPos();
             info.name = b.readUtf(32767);
@@ -76,7 +91,7 @@ public class ColonyListMessage extends AbstractPlayMessage
     @Override
     protected void onClientExecute(final IPayloadContext context, final Player player)
     {
-        WindowColonyMap.setColonies(colonyInfo);
+        WindowColonyMap.setColonies(readColonies());
     }
 
     @Override
