@@ -137,6 +137,11 @@ public class StandardRequestManager implements IStandardRequestManager
     private final RequestWaitTracker waitTracker = new RequestWaitTracker(this);
 
     /**
+     * Whether the wait tracker still has to take back the requests that were waiting when the colony was saved.
+     */
+    private boolean restoreWaiters = false;
+
+    /**
      * The serialized request entries of the client view sync, kept between snapshots.
      */
     private final RequestSystemViewSync.EntryCache viewEntryCache = new RequestSystemViewSync.EntryCache();
@@ -542,6 +547,7 @@ public class StandardRequestManager implements IStandardRequestManager
             if (RsFlags.smartRetry())
             {
                 // RS2: the waiting requests that could use it are indexed by item; they are retried on the next tick, not inside the rack insert.
+                restoreWaitersOnce();
                 waitTracker.itemsAvailable(java.util.List.of(stack));
                 return;
             }
@@ -756,7 +762,20 @@ public class StandardRequestManager implements IStandardRequestManager
             buildingPriorities.read(nbt.getCompoundOrEmpty(NBT_PRIORITIES));
         }
 
+        restoreWaiters = true;
         updateIfRequired();
+    }
+
+    /**
+     * Lets the wait tracker know the requests that were waiting when the colony was saved, once after a load.
+     */
+    private void restoreWaitersOnce()
+    {
+        if (restoreWaiters)
+        {
+            restoreWaiters = false;
+            waitTracker.restoreParked();
+        }
     }
 
     @Override
@@ -889,6 +908,10 @@ public class StandardRequestManager implements IStandardRequestManager
         }
         try
         {
+            if (RsFlags.smartRetry())
+            {
+                restoreWaitersOnce();
+            }
             if (!freedStock.isEmpty())
             {
                 final java.util.List<ItemStack> freed = new java.util.ArrayList<>(freedStock.values());

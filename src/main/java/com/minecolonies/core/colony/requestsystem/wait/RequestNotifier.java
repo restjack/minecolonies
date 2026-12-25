@@ -144,6 +144,17 @@ public final class RequestNotifier
     }
 
     /**
+     * Notes that a request was reported for this reason before the colony was loaded, so that it is not reported again.
+     *
+     * @param token  the request token.
+     * @param reason why it waits.
+     */
+    void remember(@NotNull final IToken<?> token, @NotNull final WaitReason reason)
+    {
+        reported.computeIfAbsent(token, t -> new HashSet<>(2)).add(reason);
+    }
+
+    /**
      * Forgets a request (it ended).
      *
      * @param token the request token.

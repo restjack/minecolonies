@@ -194,6 +194,46 @@ public final class RequestWaitTracker
     public void register(@NotNull final IRequest<?> request, @NotNull final Holder holder, @NotNull final WaitReason reason)
     {
         final long now = now();
+        add(request, holder, now);
+        final WaitReason hinted = hints.remove(request.getId());
+        final WaitReason shown = hinted != null && reason != WaitReason.PLAYER_REQUIRED ? hinted : reason;
+        setReason(request, shown);
+        notifier.report(manager.getColony(), request, shown, now);
+    }
+
+    /**
+     * Takes back the requests that were parked when the colony was saved: the resolvers still hold them, but the tracker is not saved.
+     * They keep the reason they were saved with, and the players are not told a second time.
+     */
+    public void restoreParked()
+    {
+        for (final IToken<?> token : manager.getPlayerResolver().getAllAssignedRequests())
+        {
+            restore(token, Holder.PLAYER, WaitReason.PLAYER_REQUIRED);
+        }
+        for (final IToken<?> token : manager.getRetryingRequestResolver().getAllAssignedRequests())
+        {
+            restore(token, Holder.RETRYING, WaitReason.NO_SOURCE);
+        }
+    }
+
+    private void restore(final IToken<?> token, final Holder holder, final WaitReason fallback)
+    {
+        final IRequest<?> request = manager.getRequestForToken(token);
+        if (request == null || waiters.containsKey(token))
+        {
+            return;
+        }
+        add(request, holder, now());
+        if (!request.getWaitReason().isWaiting())
+        {
+            setReason(request, fallback);
+        }
+        notifier.remember(token, request.getWaitReason());
+    }
+
+    private void add(final IRequest<?> request, final Holder holder, final long now)
+    {
         final Waiter previous = waiters.get(request.getId());
         final Set<Item> items = interestOf(request);
         final Waiter waiter = new Waiter(request.getId(), holder, items, previous == null ? now : previous.since);
@@ -209,10 +249,6 @@ public final class RequestWaitTracker
         }
         waiters.put(request.getId(), waiter);
         index(waiter, true);
-        final WaitReason hinted = hints.remove(request.getId());
-        final WaitReason shown = hinted != null && reason != WaitReason.PLAYER_REQUIRED ? hinted : reason;
-        setReason(request, shown);
-        notifier.report(manager.getColony(), request, shown, now);
     }
 
     /**
