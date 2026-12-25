@@ -64,16 +64,9 @@ public class BrewingCraftingGuiHandler extends AbstractTeachingGuiHandler<Window
         final Map<Integer, ItemStack> matrix = new HashMap<>();
         final ContainerCraftingBrewingstand inventory = gui.getMenu();
 
-        matrix.put(0, inventory.getSlot(0).getItem());
-        for (int slot = 1; slot <= 3; ++slot)
-        {
-            final ItemStack container = inventory.getSlot(1).getItem();
-            if (!container.isEmpty())
-            {
-                matrix.put(1, container);
-                break;
-            }
-        }
+        // the ingredient, then the potion (the three potion slots share one stack)
+        matrix.put(0, inventory.getSlot(3).getItem());
+        matrix.put(1, inventory.getSlot(0).getItem());
 
         final TransferRecipeCraftingTeachingMessage message = new TransferRecipeCraftingTeachingMessage(matrix, false);
         message.sendToServer();
