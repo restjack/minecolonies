@@ -130,6 +130,7 @@ public class ItemNbtCalculator implements DataProvider
             // are not worth matching. (enchantments, repair_cost and attribute_modifiers are handled per item below.)
             typesToRemove.add(DataComponents.USE_EFFECTS);
             typesToRemove.add(DataComponents.BREAK_SOUND);
+            typesToRemove.add(DataComponents.SWING_ANIMATION);
             typesToRemove.add(DataComponents.TOOLTIP_DISPLAY);
             typesToRemove.add(DataComponents.ITEM_MODEL);
             typesToRemove.add(DataComponents.ITEM_NAME);
