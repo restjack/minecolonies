@@ -98,6 +98,10 @@ public final class MinecoloniesGameTestRegistrar implements Consumer<RegisterGam
             {
                 StorageNetworkGameTests.register(event);
             }
+            if (only.contains("servermessages"))
+            {
+                ServerMessageGameTests.register(event);
+            }
             if (only.contains("reqsync"))
             {
                 RequestSyncGameTests.register(event);
@@ -403,6 +407,7 @@ public final class MinecoloniesGameTestRegistrar implements Consumer<RegisterGam
             }
             return;
         }
+        ServerMessageGameTests.register(event);
         StorageNetworkGameTests.register(event);
         final Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(
           Identifier.fromNamespaceAndPath(Constants.MOD_ID, "default"));
