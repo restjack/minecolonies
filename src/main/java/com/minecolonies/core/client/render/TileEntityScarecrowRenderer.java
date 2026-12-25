@@ -33,9 +33,9 @@ public class TileEntityScarecrowRenderer
     private static final int BASIC_ROTATION = 90;
 
     private static final Identifier SCARECROW_A =
-        Identifier.fromNamespaceAndPath(Constants.MOD_ID, "block/blockscarecrowpumpkin");
+        Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/block/blockscarecrowpumpkin.png");
     private static final Identifier SCARECROW_B =
-        Identifier.fromNamespaceAndPath(Constants.MOD_ID, "block/blockscarecrownormal");
+        Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/block/blockscarecrownormal.png");
 
     private final ScarecrowModel model;
 
