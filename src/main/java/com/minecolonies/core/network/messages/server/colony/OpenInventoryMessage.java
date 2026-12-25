@@ -2,6 +2,7 @@ package com.minecolonies.core.network.messages.server.colony;
 
 import com.ldtteam.common.network.PlayMessageType;
 import com.minecolonies.api.colony.IColony;
+import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.colony.IColonyView;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
@@ -20,7 +21,6 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Message sent to open an inventory.
@@ -115,10 +115,15 @@ public class OpenInventoryMessage extends AbstractColonyServerMessage
     @Override
     protected void onExecute(final IPayloadContext ctxIn, final ServerPlayer player, final IColony colony)
     {
+        if (!colony.getDimension().equals(player.level().dimension()))
+        {
+            return;
+        }
+
         switch (inventoryType)
         {
             case INVENTORY_CITIZEN:
-                doCitizenInventory(player);
+                doCitizenInventory(player, colony);
                 break;
             case INVENTORY_CHEST:
                 doHutInventory(player, colony);
@@ -128,10 +133,11 @@ public class OpenInventoryMessage extends AbstractColonyServerMessage
         }
     }
 
-    private void doCitizenInventory(final ServerPlayer player)
+    private void doCitizenInventory(final ServerPlayer player, final IColony colony)
     {
-        @Nullable final AbstractEntityCitizen citizen = (AbstractEntityCitizen) CompatibilityUtils.getWorldFromEntity(player).getEntity(entityID);
-        if (citizen != null)
+        // The permission was checked for this colony, so the citizen has to be one of it. No distance check: the citizen windows can be open from afar.
+        if (CompatibilityUtils.getWorldFromEntity(player).getEntity(entityID) instanceof final AbstractEntityCitizen citizen
+              && citizen.getCitizenColonyHandler().getColonyId() == colony.getID())
         {
             if (!StringUtil.isNullOrEmpty(name))
             {
@@ -144,6 +150,12 @@ public class OpenInventoryMessage extends AbstractColonyServerMessage
 
     private void doHutInventory(final ServerPlayer player, final IColony colony)
     {
+        // The permission was checked for this colony, so the position has to belong to it. No distance check: the colony map opens inventories from afar.
+        if (colony.getServerBuildingManager().getBuilding(tePos) == null && IColonyManager.getInstance().getColonyByPosFromWorld(player.level(), tePos) != colony)
+        {
+            return;
+        }
+
         final BlockEntity tileEntity = BlockPosUtil.getTileEntity(player.level(), tePos);
 
         if(tileEntity instanceof TileEntityRack || tileEntity instanceof TileEntityGrave)
