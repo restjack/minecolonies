@@ -179,6 +179,13 @@
       "domum_ornamentum:texture_data",
       "minecraft:swing_animation"
     ],
+    "item": "domum_ornamentum:dark_brick_stair"
+  },
+  {
+    "checkednbtkeys": [
+      "domum_ornamentum:texture_data",
+      "minecraft:swing_animation"
+    ],
     "item": "domum_ornamentum:double_crossed"
   },
   {
@@ -307,6 +314,13 @@
       "minecraft:swing_animation"
     ],
     "item": "domum_ornamentum:light_brick"
+  },
+  {
+    "checkednbtkeys": [
+      "domum_ornamentum:texture_data",
+      "minecraft:swing_animation"
+    ],
+    "item": "domum_ornamentum:light_brick_stair"
   },
   {
     "checkednbtkeys": [

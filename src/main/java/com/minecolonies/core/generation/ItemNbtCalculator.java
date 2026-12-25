@@ -102,23 +102,14 @@ public class ItemNbtCalculator implements DataProvider
             {
                 for (final ItemStack item : stacks)
                 {
-                    if (item.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof IMateriallyTexturedBlock texturedBlock)
-                    {
-                        final Builder builder = MaterialTextureData.builder();
-                        for (final IMateriallyTexturedBlockComponent key : texturedBlock.getComponents())
-                        {
-                            builder.setComponent(key.getId(), key.getDefault());
-                        }
-                        final ItemStack copy = item.copy();
-                        builder.writeToItemStack(copy);
-                        listBuilder.add(copy);
-                    }
-                    else
-                    {
-                        listBuilder.add(item);
-                    }
+                    listBuilder.add(withDefaultMaterials(item));
                 }
             });
+
+            // Textured blocks that no creative tab lists (Domum's brick stairs) are told apart by their materials too.
+            BuiltInRegistries.ITEM.stream()
+                .filter(item -> item instanceof BlockItem blockItem && blockItem.getBlock() instanceof IMateriallyTexturedBlock)
+                .forEach(item -> listBuilder.add(withDefaultMaterials(item.getDefaultInstance())));
 
             listBuilder.add(Items.FILLED_MAP.getDefaultInstance());
             allStacks = listBuilder.build();
@@ -211,6 +202,26 @@ public class ItemNbtCalculator implements DataProvider
 
             return DataProvider.saveStable(cache, jsonArray, path);
         });
+    }
+
+    /**
+     * A copy of a textured block with its default materials, any other stack as it is.
+     */
+    private static ItemStack withDefaultMaterials(final ItemStack item)
+    {
+        if (!(item.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof IMateriallyTexturedBlock texturedBlock))
+        {
+            return item;
+        }
+
+        final Builder builder = MaterialTextureData.builder();
+        for (final IMateriallyTexturedBlockComponent key : texturedBlock.getComponents())
+        {
+            builder.setComponent(key.getId(), key.getDefault());
+        }
+        final ItemStack copy = item.copy();
+        builder.writeToItemStack(copy);
+        return copy;
     }
 
     private static ResourceManager loadServerData()
