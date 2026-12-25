@@ -928,7 +928,7 @@ public class Colony implements IColony
         {
             final CompoundTag blockAtPos = wayPointTagList.getCompoundOrEmpty(i);
             final BlockPos pos = BlockPosUtil.read(blockAtPos, TAG_WAYPOINT);
-            final BlockState state = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, blockAtPos);
+            final BlockState state = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, blockAtPos.getCompoundOrEmpty(TAG_BLOCK));
             wayPoints.put(pos, state);
         }
 

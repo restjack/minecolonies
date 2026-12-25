@@ -570,7 +570,7 @@ public final class BackUpHelper
                 addFileToZipWithPath(
                   minecoloniesZipDir + File.separator + getFolderForDimension(colony.getDimension().identifier()) + String.format(FILENAME_COLONY_DELETED, colony.getID()),
                   zos,
-                  file);
+                  fileDeleted);
             }
 
             // Save colony manager
@@ -587,11 +587,17 @@ public final class BackUpHelper
                 addFileToZipWithPath(worldname + File.separator + levelDat.getName(), zos, levelDat);
             }
 
-            // Save config
-            final File config = new File(topworldDir, "syncedconfig" + File.separator + "minecolonies-synced.toml");
+            // Save config: the file of the whole server, and the one that overrides it for this world
+            final File config = new File(minecraftDir, "config" + File.separator + "minecolonies-server.toml");
             if (config.exists())
             {
-                addFileToZipWithPath(worldname + File.separator + "syncedconfig" + File.separator + "minecolonies-synced.toml", zos, config);
+                addFileToZipWithPath(worldname + File.separator + "config" + File.separator + "minecolonies-server.toml", zos, config);
+            }
+
+            final File worldConfig = new File(topworldDir, "serverconfig" + File.separator + "minecolonies-server.toml");
+            if (worldConfig.exists())
+            {
+                addFileToZipWithPath(worldname + File.separator + "serverconfig" + File.separator + "minecolonies-server.toml", zos, worldConfig);
             }
 
             // Mod list

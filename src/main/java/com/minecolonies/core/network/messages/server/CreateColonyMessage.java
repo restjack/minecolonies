@@ -185,6 +185,10 @@ public class CreateColonyMessage extends AbstractServerPlayMessage
             hut.setBlueprintPath(pathName);
 
             final IColony createdColony = IColonyManager.getInstance().createColony(world, townHall, sender, colonyName, pack);
+            if (createdColony == null)
+            {
+                return;
+            }
             final IBuilding building = createdColony.getServerBuildingManager().addNewBuilding(hut, world);
 
             if (reactivate)

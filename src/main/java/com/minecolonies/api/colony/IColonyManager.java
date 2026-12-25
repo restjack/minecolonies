@@ -619,6 +619,11 @@ public interface IColonyManager
     void resetColonyViews();
 
     /**
+     * Forgets the claims of all chunks. Called when the server stops, because the claims stay in use until then.
+     */
+    void resetClaimData();
+
+    /**
      * Open the new reactivation window.
      * @param pos the pos to open it at.
      */

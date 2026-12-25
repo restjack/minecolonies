@@ -77,15 +77,6 @@
     {
       "weight": 10,
       "element": {
-        "location": "minecolonies:camps/amazon/amazon_jungle_ruined_shaft",
-        "processors": "minecolonies:placeholder_replacement",
-        "projection": "rigid",
-        "element_type": "minecraft:single_pool_element"
-      }
-    },
-    {
-      "weight": 10,
-      "element": {
         "location": "minecolonies:camps/amazon/amazon_jungle_spawner_corner",
         "processors": "minecolonies:placeholder_replacement",
         "projection": "rigid",

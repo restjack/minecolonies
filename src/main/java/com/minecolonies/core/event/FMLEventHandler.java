@@ -16,6 +16,7 @@ import net.neoforged.neoforge.event.DefaultDataComponentsBoundEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -103,5 +104,11 @@ public class FMLEventHandler
         DataPackSyncEventHandler.ServerEvents.reset();
         AiCounters.clearAll();
         com.minecolonies.core.colony.requestsystem.RsWorldScope.serverStopping();
+    }
+
+    @SubscribeEvent
+    public static void onServerFullyStopped(@NotNull final ServerStoppedEvent event)
+    {
+        IColonyManager.getInstance().resetClaimData();
     }
 }

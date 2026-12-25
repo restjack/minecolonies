@@ -162,6 +162,10 @@ public final class ColonyManager implements IColonyManager
         }
 
         final IColony colony = cap.createColony(w, colonyName, pos);
+        if (colony == null)
+        {
+            return null;
+        }
         colony.setStructurePack(pack);
 
         colony.setName(colonyName);
@@ -230,6 +234,10 @@ public final class ColonyManager implements IColonyManager
         hut.setBlueprintPath(FACTION_TOWN_HALL_BLUEPRINT);
 
         final IColony colony = cap.createColony(w, name.getString(), townHallPos);
+        if (colony == null)
+        {
+            return null;
+        }
         colony.setStructurePack(stylePack);
         colony.setName(name.getString());
         ((Permissions) colony.getPermissions()).setFactionOwner(factionId);
@@ -1421,6 +1429,16 @@ public final class ColonyManager implements IColonyManager
     {
         colonyViews.clear();
         clientOwnedColonies = List.of();
+        if (ServerLifecycleHooks.getCurrentServer() == null)
+        {
+            // In single player the integrated server still runs here and uses the same claims.
+            resetClaimData();
+        }
+    }
+
+    @Override
+    public void resetClaimData()
+    {
         chunkClaimData.clear();
         ClaimRevision.bump();
     }

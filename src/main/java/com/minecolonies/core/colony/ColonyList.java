@@ -99,12 +99,17 @@ public final class ColonyList<T extends IColony> implements Iterable<T>
         int emptyIds = colony.getID() - 1;
         while (emptyIds > 0 && list[emptyIds] == null)
         {
-            nullIndices.add(emptyIds);
+            if (!nullIndices.contains(emptyIds))
+            {
+                nullIndices.add(emptyIds);
+            }
             emptyIds--;
         }
 
         size++;
-        topID = colony.getID();
+        // A colony that comes back from a backup takes an id that was free, and it can be lower than the highest one.
+        nullIndices.remove(Integer.valueOf(colony.getID()));
+        topID = Math.max(topID, colony.getID());
 
         list[colony.getID()] = colony;
     }

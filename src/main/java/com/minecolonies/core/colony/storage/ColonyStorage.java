@@ -451,6 +451,18 @@ public final class ColonyStorage implements IColonyStorage, StockSink
         {
             return false;
         }
+        if (totalSlots <= 0)
+        {
+            return false;
+        }
+        for (final WarehouseStock stock : attached.values())
+        {
+            if (stock.hasUnloadedRacks())
+            {
+                // Racks that are not loaded may have room.
+                return false;
+            }
+        }
         return freeSlots <= 0;
     }
 
