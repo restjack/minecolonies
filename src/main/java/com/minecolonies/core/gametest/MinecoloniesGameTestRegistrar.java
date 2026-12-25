@@ -191,6 +191,10 @@ public final class MinecoloniesGameTestRegistrar implements Consumer<RegisterGam
             {
                 StructurizeMessageGameTests.register(event);
             }
+            if (only.contains("auditfixes"))
+            {
+                AuditFixGameTests.register(event);
+            }
             if (only.contains("r13work"))
             {
                 // round 13 lane mc-work: worker loops and the AI counters
@@ -841,6 +845,8 @@ public final class MinecoloniesGameTestRegistrar implements Consumer<RegisterGam
         FreeTownsGameTests.register(event);
         // The checks of Structurize's messages (one glob: minecolonies:structurizemsg_*).
         StructurizeMessageGameTests.register(event);
+        // What loads, scans, undos and backups must keep (one glob: minecolonies:auditfix_*).
+        AuditFixGameTests.register(event);
         // MULTIPLAYER (MP-A): two messages that let one player write to another's colony (one glob: minecolonies:mpsec_*).
         for (final String name : new String[] {"mpsec_trigger_connection_needs_both_colonies", "mpsec_create_colony_changes_the_hut_only_after_the_checks",
           "mpsec_create_colony_too_close_names_nobody", "mpsec_decoders_refuse_junk"})
