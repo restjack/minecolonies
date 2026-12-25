@@ -5,6 +5,7 @@ import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
 import com.minecolonies.api.util.InventoryUtils;
 import com.minecolonies.api.util.constant.Constants;
+import com.minecolonies.core.colony.buildings.modules.WarehouseModule;
 import com.minecolonies.core.colony.buildings.workerbuildings.BuildingWareHouse;
 import com.minecolonies.core.network.messages.server.AbstractBuildingServerMessage;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -34,7 +35,10 @@ public class UpgradeWarehouseMessage extends AbstractBuildingServerMessage<Build
     @Override
     protected void onExecute(final IPayloadContext ctxIn, final ServerPlayer player, final IColony colony, final BuildingWareHouse building)
     {
-        building.upgradeContainers(player.level());
+        if (building.getFirstModuleOccurance(WarehouseModule.class).getStorageUpgrade() >= BuildingWareHouse.MAX_STORAGE_UPGRADE)
+        {
+            return;
+        }
 
         final boolean isCreative = player.isCreative();
         if (!isCreative)
@@ -42,7 +46,13 @@ public class UpgradeWarehouseMessage extends AbstractBuildingServerMessage<Build
             final int slot = InventoryUtils.
                                              findFirstSlotInItemHandlerWith(new InvWrapper(player.getInventory()),
                                                itemStack -> ItemStack.isSameItem(itemStack, new ItemStack(Blocks.EMERALD_BLOCK)));
+            if (slot == -1)
+            {
+                return;
+            }
             player.getInventory().removeItem(slot, 1);
         }
+
+        building.upgradeContainers(player.level());
     }
 }
