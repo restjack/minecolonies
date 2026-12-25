@@ -211,6 +211,11 @@ public final class NbtTagConstants
     public static final String COLONY_DAY = "colonyday";
 
     /**
+     * The tag to store whether it is day for the colony.
+     */
+    public static final String TAG_IS_DAY = "isday";
+
+    /**
      * Tag to store if raidable to a colony.
      */
     public static final String TAG_RAIDABLE = "raidable";

@@ -283,6 +283,11 @@ public class Colony implements IColony
     private boolean isDay = true;
 
     /**
+     * Whether the save did not say if it was day (older saves), so that it still has to be taken from the clock.
+     */
+    private boolean isDayUnknown = false;
+
+    /**
      * The world the colony currently runs on.
      */
     @Nullable
@@ -744,6 +749,18 @@ public class Colony implements IColony
     }
 
     /**
+     * Takes day or night from the clock when the save did not have it, so that a load does not count as nightfall.
+     */
+    private void initDayFromClock()
+    {
+        if (isDayUnknown && world != null)
+        {
+            isDay = WorldUtil.isDayTime(world);
+            isDayUnknown = false;
+        }
+    }
+
+    /**
      * Updates the day and night detection.
      *
      * @return false
@@ -1001,6 +1018,9 @@ public class Colony implements IColony
         IColonyManager.getInstance().addClaimData(this, claimData);
 
         this.day = compound.getIntOr(COLONY_DAY, 0);
+        this.isDayUnknown = !compound.contains(TAG_IS_DAY);
+        this.isDay = compound.getBooleanOr(TAG_IS_DAY, true);
+        initDayFromClock();
         this.colonyTag = compound;
 
         if (compound.contains(NbtTagConstants.TAG_TRAVELLING_DATA))
@@ -1129,6 +1149,10 @@ public class Colony implements IColony
         compound.putString(TAG_COL_TEXT, textureStyle);
         compound.putString(TAG_COL_NAME_STYLE, nameStyle);
         compound.putInt(COLONY_DAY, day);
+        if (!isDayUnknown)
+        {
+            compound.putBoolean(TAG_IS_DAY, isDay);
+        }
 
         final CompoundTag settings = new CompoundTag();
         settingsModule.serializeNBT(provider, settings);
@@ -1186,6 +1210,7 @@ public class Colony implements IColony
         if (w.dimension() == dimensionId)
         {
             this.world = w;
+            initDayFromClock();
             // Register a new event handler
             if (eventHandler == null)
             {

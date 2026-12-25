@@ -115,6 +115,12 @@ public class RaidManager implements IRaiderManager
     private static final String TAG_RAID_DIFFICULTY = "difficulty";
     private static final String TAG_RAID_DELAY = "delay";
     private static final String TAG_LOST_CITIZENS   = "lostCitizens";
+    private static final String TAG_NEXT_RAID        = "nextRaid";
+    private static final String TAG_NEXT_RAID_FORCED = "forced";
+    private static final String TAG_NEXT_RAID_TYPE   = "type";
+    private static final String TAG_NEXT_RAID_SHIPS  = "ships";
+    private static final String TAG_NEXT_RAID_AMOUNT = "amount";
+    private static final String TAG_NEXT_RAID_POS    = "pos";
 
     /**
      * Min required raidlevel
@@ -1019,6 +1025,26 @@ public class RaidManager implements IRaiderManager
             nbtList.add(history.write());
         }
         compound.put(TAG_RAID_HISTORY, nbtList);
+
+        if (nextRaid != null)
+        {
+            final CompoundTag raidTag = new CompoundTag();
+            raidTag.putBoolean(TAG_NEXT_RAID_FORCED, nextRaid.forcedSpawn());
+            raidTag.putBoolean(TAG_NEXT_RAID_SHIPS, nextRaid.allowShips());
+            if (nextRaid.raidType() != null)
+            {
+                raidTag.putString(TAG_NEXT_RAID_TYPE, nextRaid.raidType());
+            }
+            if (nextRaid.raiderAmount() != null)
+            {
+                raidTag.putInt(TAG_NEXT_RAID_AMOUNT, nextRaid.raiderAmount());
+            }
+            if (nextRaid.location() != null)
+            {
+                raidTag.putLong(TAG_NEXT_RAID_POS, nextRaid.location().asLong());
+            }
+            compound.put(TAG_NEXT_RAID, raidTag);
+        }
     }
 
     @Override
@@ -1054,6 +1080,13 @@ public class RaidManager implements IRaiderManager
                 raidHistories.add(RaidHistory.fromNBT((CompoundTag) tag));
             }
         }
+
+        nextRaid = compound.getCompound(TAG_NEXT_RAID).map(raidTag -> new RaidSettings(
+          raidTag.getBooleanOr(TAG_NEXT_RAID_FORCED, false),
+          raidTag.getString(TAG_NEXT_RAID_TYPE).orElse(null),
+          raidTag.getBooleanOr(TAG_NEXT_RAID_SHIPS, true),
+          raidTag.getInt(TAG_NEXT_RAID_AMOUNT).orElse(null),
+          raidTag.getLong(TAG_NEXT_RAID_POS).map(BlockPos::of).orElse(null))).orElse(null);
     }
 
     @Override
