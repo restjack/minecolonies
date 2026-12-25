@@ -2,6 +2,8 @@ package com.minecolonies.core.client.gui;
 
 import com.ldtteam.structurize.client.gui.WindowExtendedBuildTool;
 import com.ldtteam.structurize.items.ModItems;
+import com.ldtteam.structurize.storage.StructurePackMeta;
+import com.ldtteam.structurize.storage.StructurePacks;
 import com.minecolonies.api.util.InventoryUtils;
 import com.minecolonies.api.util.MessageUtils;
 import com.minecolonies.api.util.constant.Constants;
@@ -66,7 +68,8 @@ public class WindowSuggestBuildTool extends AbstractWindowSkeleton
      */
     private void directClicked()
     {
-        new DirectPlaceMessage(building, pos, stack).sendToServer();
+        final StructurePackMeta pack = StructurePacks.getSelectedPack();
+        new DirectPlaceMessage(building, pos, stack, pack == null ? "" : pack.getName()).sendToServer();
         close();
     }
 

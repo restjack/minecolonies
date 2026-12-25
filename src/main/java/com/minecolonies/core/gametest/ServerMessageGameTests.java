@@ -110,6 +110,8 @@ import static com.minecolonies.core.gametest.MinecoloniesGameTests.makeConnected
 public final class ServerMessageGameTests
 {
     private static final String PACK     = "Minecolonies Original";
+    private static final String OTHER_PACK = "Medieval Oak";
+    private static final String PACK_WITHOUT_GATEHOUSE = "Warped Netherlands";
     private static final int    FAR      = 200;
     private static final String NO_NUGGETS = "com.ldtteam.gatehouse.travel.cost";
 
@@ -124,6 +126,8 @@ public final class ServerMessageGameTests
     {
         final Map<String, Consumer<GameTestHelper>> tests = new LinkedHashMap<>();
         tests.put("direct_place", ServerMessageGameTests::directPlace);
+        tests.put("direct_place_registers", ServerMessageGameTests::directPlaceRegisters);
+        tests.put("direct_place_without_blueprint", ServerMessageGameTests::directPlaceWithoutBlueprint);
         tests.put("pickup_block", ServerMessageGameTests::pickupBlock);
         tests.put("give_tool", ServerMessageGameTests::giveTool);
         tests.put("transfer_to_building", ServerMessageGameTests::transferToBuilding);
@@ -303,38 +307,96 @@ public final class ServerMessageGameTests
         stand(player, pos);
         final ItemStack hall = new ItemStack(ModBlocks.blockHutTownHall);
         final var hallState = ModBlocks.blockHutTownHall.defaultBlockState();
+        send(helper, player, DirectPlaceMessage.TYPE, new DirectPlaceMessage(hallState, pos, hall, PACK));
+        helper.assertTrue(level.getBlockState(pos).isAir(), "a hut was placed that the player does not have");
+
+        player.getInventory().add(hall.copy());
+        player.getInventory().add(new ItemStack(ModBlocks.blockHutBuilder));
+        send(helper, player, DirectPlaceMessage.TYPE, new DirectPlaceMessage(Blocks.DIAMOND_BLOCK.defaultBlockState(), pos, hall, PACK));
+        helper.assertTrue(level.getBlockState(pos).isAir(), "a block that is no hut was placed: " + level.getBlockState(pos));
+        send(helper, player, DirectPlaceMessage.TYPE, new DirectPlaceMessage(hallState, pos, new ItemStack(ModBlocks.blockHutBuilder), PACK));
+        helper.assertTrue(level.getBlockState(pos).isAir(), "a hut was placed with the item of another one");
+        send(helper, player, DirectPlaceMessage.TYPE, new DirectPlaceMessage(hallState, away, hall, PACK));
+        helper.assertTrue(level.getBlockState(away).isAir(), "a hut was placed out of reach");
+        send(helper, player, DirectPlaceMessage.TYPE, new DirectPlaceMessage(ModBlocks.blockHutBuilder.defaultBlockState(), pos, new ItemStack(ModBlocks.blockHutBuilder), PACK));
+        helper.assertTrue(level.getBlockState(pos).isAir(), "a builder hut was placed outside a colony");
+        level.setBlock(pos, Blocks.GOLD_BLOCK.defaultBlockState(), 3);
+        send(helper, player, DirectPlaceMessage.TYPE, new DirectPlaceMessage(hallState, pos, hall, PACK));
+        helper.assertTrue(level.getBlockState(pos).is(Blocks.GOLD_BLOCK), "a hut replaced a solid block");
+        helper.assertTrue(count(player, hall.getItem()) == 1 && count(player, ModBlocks.blockHutBuilder.asItem()) == 1, "a refused placement used up the item");
+
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+        send(helper, player, DirectPlaceMessage.TYPE, new DirectPlaceMessage(hallState, pos, hall, PACK));
+        helper.assertTrue(level.getBlockState(pos).is(ModBlocks.blockHutTownHall), "the town hall was not placed: " + level.getBlockState(pos));
+        helper.assertTrue(count(player, hall.getItem()) == 0, "the placed town hall is still in the inventory");
+        helper.succeed();
+    }
+
+    /**
+     * A directly placed hut becomes a building of the colony on a server, where no structure pack is selected: in the pack the player selected, or in the
+     * colony's own when the server does not have that one.
+     */
+    static void directPlaceRegisters(final GameTestHelper helper)
+    {
+        final ServerLevel level = helper.getLevel();
+        final ServerPlayer owner = makeConnectedSurvivalPlayer(helper);
+        final IColony colony = found(helper, owner, 2, "direct");
+        final BlockPos first = helper.absolutePos(new BlockPos(12, 1, 12));
+        final BlockPos second = helper.absolutePos(new BlockPos(20, 1, 12));
+        final ItemStack hut = new ItemStack(ModBlocks.blockHutBuilder);
+        owner.getInventory().add(hut.copyWithCount(2));
         final var before = StructurePacks.selectedPack;
-        StructurePacks.selectedPack = StructurePacks.getStructurePack(PACK);
+        StructurePacks.selectedPack = null;
         try
         {
-            send(helper, player, DirectPlaceMessage.TYPE, new DirectPlaceMessage(hallState, pos, hall));
-            helper.assertTrue(level.getBlockState(pos).isAir(), "a hut was placed that the player does not have");
-
-            player.getInventory().add(hall.copy());
-            player.getInventory().add(new ItemStack(ModBlocks.blockHutBuilder));
-            send(helper, player, DirectPlaceMessage.TYPE, new DirectPlaceMessage(Blocks.DIAMOND_BLOCK.defaultBlockState(), pos, hall));
-            helper.assertTrue(level.getBlockState(pos).isAir(), "a block that is no hut was placed: " + level.getBlockState(pos));
-            send(helper, player, DirectPlaceMessage.TYPE, new DirectPlaceMessage(hallState, pos, new ItemStack(ModBlocks.blockHutBuilder)));
-            helper.assertTrue(level.getBlockState(pos).isAir(), "a hut was placed with the item of another one");
-            send(helper, player, DirectPlaceMessage.TYPE, new DirectPlaceMessage(hallState, away, hall));
-            helper.assertTrue(level.getBlockState(away).isAir(), "a hut was placed out of reach");
-            send(helper, player, DirectPlaceMessage.TYPE, new DirectPlaceMessage(ModBlocks.blockHutBuilder.defaultBlockState(), pos, new ItemStack(ModBlocks.blockHutBuilder)));
-            helper.assertTrue(level.getBlockState(pos).isAir(), "a builder hut was placed outside a colony");
-            level.setBlock(pos, Blocks.GOLD_BLOCK.defaultBlockState(), 3);
-            send(helper, player, DirectPlaceMessage.TYPE, new DirectPlaceMessage(hallState, pos, hall));
-            helper.assertTrue(level.getBlockState(pos).is(Blocks.GOLD_BLOCK), "a hut replaced a solid block");
-            helper.assertTrue(count(player, hall.getItem()) == 1 && count(player, ModBlocks.blockHutBuilder.asItem()) == 1, "a refused placement used up the item");
-
-            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-            send(helper, player, DirectPlaceMessage.TYPE, new DirectPlaceMessage(hallState, pos, hall));
-            helper.assertTrue(level.getBlockState(pos).is(ModBlocks.blockHutTownHall), "the town hall was not placed: " + level.getBlockState(pos));
-            helper.assertTrue(count(player, hall.getItem()) == 0, "the placed town hall is still in the inventory");
+            stand(owner, first);
+            send(helper, owner, DirectPlaceMessage.TYPE, directPlaceMessage(first, hut, OTHER_PACK));
+            stand(owner, second);
+            send(helper, owner, DirectPlaceMessage.TYPE, directPlaceMessage(second, hut, "a pack of the client"));
         }
         finally
         {
             StructurePacks.selectedPack = before;
         }
-        helper.succeed();
+        helper.assertTrue(count(owner, hut.getItem()) == 0, "the huts were not placed");
+        helper.succeedWhen(() -> {
+            assertHut(helper, colony, first, OTHER_PACK);
+            assertHut(helper, colony, second, PACK);
+        });
+    }
+
+    /**
+     * A hut the pack has no blueprint for can't become a building: the player gets it back.
+     */
+    static void directPlaceWithoutBlueprint(final GameTestHelper helper)
+    {
+        final ServerLevel level = helper.getLevel();
+        final ServerPlayer owner = makeConnectedSurvivalPlayer(helper);
+        final IColony colony = found(helper, owner, 2, "no blueprint");
+        final BlockPos pos = helper.absolutePos(new BlockPos(12, 1, 12));
+        final ItemStack hut = new ItemStack(ModBlocks.blockHutGateHouse);
+        owner.getInventory().add(hut.copy());
+        stand(owner, pos);
+        send(helper, owner, DirectPlaceMessage.TYPE, new DirectPlaceMessage(ModBlocks.blockHutGateHouse.defaultBlockState(), pos, hut, PACK_WITHOUT_GATEHOUSE));
+        helper.assertTrue(count(owner, hut.getItem()) == 0 && level.getBlockState(pos).is(ModBlocks.blockHutGateHouse), "fixture: the hut was not placed");
+        helper.succeedWhen(() -> {
+            helper.assertTrue(level.getBlockState(pos).isAir(), "the hut still stands there");
+            helper.assertTrue(count(owner, hut.getItem()) == 1, "the player has " + count(owner, hut.getItem()) + " huts");
+            helper.assertTrue(colony.getServerBuildingManager().getBuilding(pos) == null, "the colony has a building without a blueprint");
+        });
+    }
+
+    private static DirectPlaceMessage directPlaceMessage(final BlockPos pos, final ItemStack hut, final String pack)
+    {
+        return new DirectPlaceMessage(ModBlocks.blockHutBuilder.defaultBlockState(), pos, hut, pack);
+    }
+
+    private static void assertHut(final GameTestHelper helper, final IColony colony, final BlockPos pos, final String pack)
+    {
+        final IBuilding building = colony.getServerBuildingManager().getBuilding(pos);
+        helper.assertTrue(building != null, "the hut is no building of the colony");
+        helper.assertTrue(pack.equals(building.getStructurePack()), "the hut is of the pack " + building.getStructurePack() + ", not " + pack);
+        helper.assertTrue(building.getBlueprintPath().endsWith("1.blueprint"), "the blueprint is " + building.getBlueprintPath());
     }
 
     /**

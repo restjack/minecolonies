@@ -62,18 +62,25 @@ public class DirectPlaceMessage extends AbstractServerPlayMessage
     private final ItemStack stack;
 
     /**
+     * The name of the structure pack the player selected, only known to the client.
+     */
+    private final String packName;
+
+    /**
      * Place the building.
      *
      * @param state the state to be placed.
      * @param pos   the pos to place it at.
      * @param stack the stack in the hand.
+     * @param packName the name of the selected structure pack.
      */
-    public DirectPlaceMessage(final BlockState state, final BlockPos pos, final ItemStack stack)
+    public DirectPlaceMessage(final BlockState state, final BlockPos pos, final ItemStack stack, final String packName)
     {
         super(TYPE);
         this.state = state;
         this.pos = pos;
         this.stack = stack;
+        this.packName = packName;
     }
 
     /**
@@ -87,6 +94,7 @@ public class DirectPlaceMessage extends AbstractServerPlayMessage
         state = Block.stateById(buf.readInt());
         pos = buf.readBlockPos();
         stack = Utils.deserializeCodecMess(buf);
+        packName = buf.readUtf();
     }
 
     /**
@@ -100,6 +108,7 @@ public class DirectPlaceMessage extends AbstractServerPlayMessage
         buf.writeInt(Block.getId(state));
         buf.writeBlockPos(pos);
         Utils.serializeCodecMess(buf, stack);
+        buf.writeUtf(packName);
     }
 
     @Override
@@ -136,16 +145,30 @@ public class DirectPlaceMessage extends AbstractServerPlayMessage
                 return;
             }
 
+            // The colony's own pack when the server does not have the selected one.
+            final StructurePackMeta selected = StructurePacks.hasPack(packName) ? StructurePacks.getStructurePack(packName) : null;
+            final StructurePackMeta pack = selected != null || colony == null ? selected : StructurePacks.getStructurePack(colony.getStructurePack());
+            if (pack == null)
+            {
+                SoundUtils.playErrorSound(player, player.blockPosition());
+                return;
+            }
+
             player.getInventory().removeItem(slot, 1);
             player.level().setBlockAndUpdate(pos, state);
             if (world.getBlockEntity(pos) instanceof final TileEntityColonyBuilding hut)
             {
-                final StructurePackMeta pack = StructurePacks.selectedPack;
                 hut.setStructurePack(pack);
 
                 ServerFutureProcessor.queueBlueprint(new ServerFutureProcessor.BlueprintProcessingData(StructurePacks.findBlueprintFuture(pack.getName(), blueprint -> blueprint.getBlockState(blueprint.getPrimaryBlockOffset()).getBlock() == state.getBlock()), world, (blueprint -> {
                     if (blueprint == null)
                     {
+                        // The pack has no such hut: without a blueprint it can't become a building, so the player gets it back.
+                        if (world.getBlockEntity(pos) == hut && world.removeBlock(pos, false) && !player.getInventory().add(stack))
+                        {
+                            player.drop(stack, false);
+                        }
+                        SoundUtils.playErrorSound(player, player.blockPosition());
                         return;
                     }
                     String fullPath = blueprint.getFilePath().toString();
