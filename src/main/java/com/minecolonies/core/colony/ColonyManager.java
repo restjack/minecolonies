@@ -401,6 +401,7 @@ public final class ColonyManager implements IColonyManager
             markOwnerDirty(formerOwner);
             colony.releaseChunkTickets();
             cap.deleteColony(id);
+            releaseClaimData(colony, world);
             BackUpHelper.markColonyDeleted(colony.getID(), colony.getDimension());
             colony.getImportantMessageEntityPlayers()
               .forEach(player -> new ColonyViewRemoveMessage(colony.getID(), colony.getDimension()).sendToPlayer((ServerPlayer) player));
@@ -410,6 +411,53 @@ public final class ColonyManager implements IColonyManager
         {
             Log.getLogger().warn("Deleting Colony " + id + " errored:", e);
         }
+    }
+
+    /**
+     * Each chunk's claim data is saved with the colony that claimed the chunk first. When that colony is deleted, the entries other colonies still use are handed to
+     * one of them, and the others are dropped.
+     *
+     * @param colony the deleted colony.
+     * @param world  its world.
+     */
+    private void releaseClaimData(final Colony colony, final ServerLevel world)
+    {
+        final Map<Long, ChunkClaimData> dimensionClaims = chunkClaimData.computeIfAbsent(colony.getDimension(), (k) -> new Long2ObjectOpenHashMap<>());
+        for (final Long2ObjectMap.Entry<ChunkClaimData> entry : colony.getClaimData().long2ObjectEntrySet())
+        {
+            final long pos = entry.getLongKey();
+            final ChunkClaimData data = entry.getValue();
+            if (dimensionClaims.get(pos) != data)
+            {
+                continue;
+            }
+
+            if (data.getStaticClaimColonies().contains(colony.getID()) || data.getAllClaimingBuildings().containsKey(colony.getID()) || data.getOwningColony() == colony.getID())
+            {
+                data.removeColony(colony.getID(), world.getChunk(ChunkPos.getX(pos), ChunkPos.getZ(pos)));
+            }
+
+            final Set<Integer> claimants = new LinkedHashSet<>();
+            claimants.add(data.getOwningColony());
+            claimants.addAll(data.getAllClaimingBuildings().keySet());
+            claimants.addAll(data.getStaticClaimColonies());
+            final Colony heir = claimants.stream()
+              .map(claimant -> getColonyByDimension(claimant, colony.getDimension()))
+              .filter(Colony.class::isInstance)
+              .map(Colony.class::cast)
+              .findFirst()
+              .orElse(null);
+            if (heir != null)
+            {
+                heir.getClaimData().put(pos, data);
+                heir.markDirty();
+            }
+            else
+            {
+                dimensionClaims.remove(pos);
+            }
+        }
+        ClaimRevision.bump();
     }
 
     @Override
