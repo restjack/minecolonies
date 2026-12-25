@@ -111,7 +111,7 @@ public final class ChunkDataHelper
     }
 
     /**
-     * Check if all chunks within a certain range can be claimed, if range is too big this might require to load chunks. Use carefully.
+     * Check if all chunks within a certain range can be claimed: no other colony owns one of them. Loads no chunks.
      * <p>
      * --- This is only for dynamic claiming ---
      *
@@ -122,21 +122,17 @@ public final class ChunkDataHelper
      */
     public static boolean canClaimChunksInRange(final Level w, final BlockPos pos, final int range)
     {
-        final LevelChunk centralChunk = w.getChunkAt(pos);
-        final int chunkX = centralChunk.getPos().x();
-        final int chunkZ = centralChunk.getPos().z();
+        final int chunkX = pos.getX() >> 4;
+        final int chunkZ = pos.getZ() >> 4;
 
         for (int i = chunkX - range; i <= chunkX + range; i++)
         {
             for (int j = chunkZ - range; j <= chunkZ + range; j++)
             {
-                final LevelChunk chunk = w.getChunk(i, j);
-                final IChunkClaimData colonyCap = IColonyManager.getInstance().getClaimData(w.dimension(), chunk.getPos());
-                if (colonyCap == null)
-                {
-                    return true;
-                }
-                if (colonyCap.getOwningColony() != 0)
+                final IChunkClaimData colonyCap = IColonyManager.getInstance().getClaimData(w.dimension(), new ChunkPos(i, j));
+                // a claim nobody made, or of a colony that is gone, is free (as in ChunkClaimData#addColony)
+                if (colonyCap != null && colonyCap.getOwningColony() != 0
+                      && IColonyManager.getInstance().getColonyByDimension(colonyCap.getOwningColony(), w.dimension()) != null)
                 {
                     return false;
                 }
