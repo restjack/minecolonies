@@ -431,11 +431,11 @@ public final class ColonyManager implements IColonyManager
     private void releaseClaimData(final Colony colony, final ServerLevel world)
     {
         final Map<Long, ChunkClaimData> dimensionClaims = chunkClaimData.computeIfAbsent(colony.getDimension(), (k) -> new Long2ObjectOpenHashMap<>());
-        for (final Long2ObjectMap.Entry<ChunkClaimData> entry : colony.getClaimData().long2ObjectEntrySet())
+        for (final long pos : colony.getClaimData().keySet().toLongArray())
         {
-            final long pos = entry.getLongKey();
-            final ChunkClaimData data = entry.getValue();
-            if (dimensionClaims.get(pos) != data)
+            // The claims in use: not always the colony's own object, a colony that is loaded a second time brings new ones.
+            final ChunkClaimData data = dimensionClaims.get(pos);
+            if (data == null)
             {
                 continue;
             }
