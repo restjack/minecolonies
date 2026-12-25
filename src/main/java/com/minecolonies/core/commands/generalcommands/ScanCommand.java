@@ -109,6 +109,19 @@ public class ScanCommand extends AbstractCommand
     public static final String ANCHOR_POS = "anchor_pos";
 
     /**
+     * Whether a box has more blocks than the config allows, or a side that is too long for a blueprint.
+     */
+    private static boolean exceedsBlockLimit(final BoundingBox box)
+    {
+        // The corners can be any positions, so sides and volume are computed as long, and the sides are checked first.
+        final long x = (long) box.maxX() - box.minX() + 1;
+        final long y = (long) box.maxY() - box.minY() + 1;
+        final long z = (long) box.maxZ() - box.minZ() + 1;
+        return x > Short.MAX_VALUE || y > Short.MAX_VALUE || z > Short.MAX_VALUE
+            || x * y * z > Structurize.getConfig().getServer().schematicBlockLimit.get();
+    }
+
+    /**
      * Scan the structure and save it to the disk.
      *
      * @param world        Current world.
@@ -132,7 +145,7 @@ public class ScanCommand extends AbstractCommand
         }
 
         final BoundingBox box = BoundingBox.fromCorners(slot.getBox().getPos1(), slot.getBox().getPos2());
-        if (box.getXSpan() * box.getYSpan() * box.getZSpan() > Structurize.getConfig().getServer().schematicBlockLimit.get())
+        if (exceedsBlockLimit(box))
         {
             player.sendSystemMessage(Component.translatable(MAX_SCHEMATIC_SIZE_REACHED, Structurize.getConfig().getServer().schematicBlockLimit.get()));
             return;
