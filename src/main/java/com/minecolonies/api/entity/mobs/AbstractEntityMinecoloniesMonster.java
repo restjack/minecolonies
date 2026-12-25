@@ -245,6 +245,8 @@ public abstract class AbstractEntityMinecoloniesMonster extends AbstractFastMine
             return;
         }
 
+        updateSwingTime();
+
         if (this.spawnPos == null && this.blockPosition() != BlockPos.ZERO)
         {
             this.spawnPos = this.blockPosition();

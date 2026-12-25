@@ -502,6 +502,7 @@ public abstract class AbstractEntityCitizen extends AbstractCivilianEntity imple
     @Override
     public void aiStep()
     {
+        updateSwingTime();
         super.aiStep();
         if (tickCount % ENTITY_AI_TICKRATE == 0)
         {
