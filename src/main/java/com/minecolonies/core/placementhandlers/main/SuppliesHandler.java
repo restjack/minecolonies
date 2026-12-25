@@ -3,6 +3,7 @@ package com.minecolonies.core.placementhandlers.main;
 import com.ldtteam.structurize.util.PlacementSettings;
 import com.ldtteam.structurize.blueprints.v1.Blueprint;
 import com.ldtteam.structurize.placement.StructurePlacementUtils;
+import com.ldtteam.structurize.placement.handlers.placement.PlacementError;
 import com.ldtteam.structurize.storage.ISurvivalBlueprintHandler;
 import com.ldtteam.structurize.storage.StructurePacks;
 import com.minecolonies.api.advancements.AdvancementTriggers;
@@ -13,6 +14,8 @@ import com.minecolonies.api.util.ItemStackUtils;
 import com.minecolonies.api.util.MessageUtils;
 import com.minecolonies.api.util.SoundUtils;
 import com.minecolonies.core.MineColonies;
+import com.minecolonies.core.items.ItemSupplyCampDeployer;
+import com.minecolonies.core.items.ItemSupplyChestDeployer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -22,6 +25,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import com.ldtteam.structurize.api.compat.itemhandler.wrapper.InvWrapper;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Predicate;
 
 import static com.minecolonies.api.util.constant.Constants.*;
@@ -31,6 +36,14 @@ import static com.minecolonies.api.util.constant.translation.ProgressTranslation
 public class SuppliesHandler implements ISurvivalBlueprintHandler
 {
     public static final String ID = MOD_ID + ":supplies";
+
+    /**
+     * The blueprints the supply window places, all in the same folder of a style pack.
+     */
+    private static final String SUPPLIES_FOLDER = "decorations/supplies/";
+    private static final String SUPPLY_CAMP     = SUPPLIES_FOLDER + "supplycamp.blueprint";
+    private static final String SUPPLY_SHIP     = SUPPLIES_FOLDER + "supplyship.blueprint";
+    private static final String NETHER_SHIP     = SUPPLIES_FOLDER + "nethership.blueprint";
 
     @Override
     public String getId()
@@ -62,7 +75,9 @@ public class SuppliesHandler implements ISurvivalBlueprintHandler
             final BlockPos blockPos,
             final PlacementSettings placementSettings)
     {
-        if (clientPack || !StructurePacks.hasPack(packName))
+        final String suppliesPath = blueprintPath.replace('\\', '/');
+        final boolean isCamp = suppliesPath.equals(SUPPLY_CAMP);
+        if (clientPack || !StructurePacks.hasPack(packName) || !isCamp && !suppliesPath.equals(SUPPLY_SHIP) && !suppliesPath.equals(NETHER_SHIP))
         {
             MessageUtils.format(NO_CUSTOM_CAMPS).sendTo(playerArg);
             SoundUtils.playErrorSound(playerArg, playerArg.blockPosition());
@@ -81,15 +96,21 @@ public class SuppliesHandler implements ISurvivalBlueprintHandler
             return;
         }
 
-        Predicate<ItemStack> searchPredicate = stack -> !stack.isEmpty();
-        if (blueprintPath.contains("supplyship"))
+        // The same test the window makes, for a place the player has loaded.
+        final BlockPos corner = blockPos.subtract(blueprint.getPrimaryBlockOffset());
+        final List<PlacementError> errors = new ArrayList<>();
+        if (!world.hasChunksAt(corner, corner.offset(blueprint.getSizeX() - 1, blueprint.getSizeY() - 1, blueprint.getSizeZ() - 1))
+              || !(isCamp
+                     ? ItemSupplyCampDeployer.canCampBePlaced(world, blockPos, blueprint, errors, player)
+                     : ItemSupplyChestDeployer.canShipBePlaced(world, blockPos, blueprint, errors, player)))
         {
-            searchPredicate = searchPredicate.and(stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, new ItemStack(ModItems.supplyChest), true, false));
+            MessageUtils.format(WARNING_SUPPLY_BUILDING_BAD_BLOCKS).sendTo(player);
+            SoundUtils.playErrorSound(player, player.blockPosition());
+            return;
         }
-        if (blueprintPath.contains("supplycamp"))
-        {
-            searchPredicate = searchPredicate.and(stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, new ItemStack(ModItems.supplyCamp), true, false));
-        }
+
+        final ItemStack supplyItem = new ItemStack(isCamp ? ModItems.supplyCamp : ModItems.supplyChest);
+        Predicate<ItemStack> searchPredicate = stack -> !stack.isEmpty() && ItemStackUtils.compareItemStacksIgnoreStackSize(stack, supplyItem, true, false);
 
         if (isFreeInstantPlacementMH(player))
         {

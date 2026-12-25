@@ -4,7 +4,6 @@ import com.ldtteam.structurize.blocks.ModBlocks;
 import com.ldtteam.structurize.blueprints.v1.Blueprint;
 import com.ldtteam.structurize.blueprints.v1.BlueprintTagUtils;
 import com.ldtteam.structurize.placement.handlers.placement.PlacementError;
-import com.ldtteam.structurize.storage.rendering.RenderingCache;
 import com.ldtteam.structurize.util.BlockUtils;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.IColonyManager;
@@ -123,6 +122,7 @@ public class ItemSupplyCampDeployer extends AbstractItemMinecolonies implements 
      *
      * @param world              the world.
      * @param pos                the position.
+     * @param blueprint          the blueprint of the camp.
      * @param placementErrorList the list of placement errors.
      * @param placer             the placer.
      * @return true if so.
@@ -130,6 +130,7 @@ public class ItemSupplyCampDeployer extends AbstractItemMinecolonies implements 
     public static boolean canCampBePlaced(
       @NotNull final Level world,
       @NotNull final BlockPos pos,
+      final Blueprint blueprint,
       @NotNull final List<PlacementError> placementErrorList,
       final Player placer)
     {
@@ -138,7 +139,6 @@ public class ItemSupplyCampDeployer extends AbstractItemMinecolonies implements 
             return true;
         }
 
-        final Blueprint blueprint = RenderingCache.getOrCreateBlueprintPreviewData("supplies").getBlueprint();
         if (blueprint == null)
         {
             return false;

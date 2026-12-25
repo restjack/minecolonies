@@ -144,6 +144,7 @@ public class WindowSupplies extends AbstractBlueprintManipulationWindow
         if (type.equals("supplycamp"))
         {
             if (ItemSupplyCampDeployer.canCampBePlaced(Minecraft.getInstance().level, RenderingCache.getOrCreateBlueprintPreviewData("supplies").getPos(),
+              previewData.getBlueprint(),
               placementErrorList,
               Minecraft.getInstance().player))
             {
