@@ -3,8 +3,11 @@ package com.minecolonies.core.network.messages.server;
 import com.ldtteam.common.network.AbstractServerPlayMessage;
 import com.ldtteam.common.network.PlayMessageType;
 import com.ldtteam.structurize.storage.ServerFutureProcessor;
+import com.ldtteam.structurize.storage.StructurePackMeta;
 import com.ldtteam.structurize.storage.StructurePacks;
+import com.minecolonies.api.blocks.AbstractBlockHut;
 import com.minecolonies.api.blocks.ModBlocks;
+import com.minecolonies.api.blocks.interfaces.IRSComponentBlock;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.colony.buildings.IBuilding;
@@ -13,12 +16,14 @@ import com.minecolonies.api.items.component.ColonyId;
 import com.minecolonies.api.items.component.HutBlockData;
 import com.minecolonies.api.util.InventoryUtils;
 import com.minecolonies.api.util.MessageUtils;
+import com.minecolonies.api.util.SoundUtils;
 import com.minecolonies.api.util.Utils;
 import com.minecolonies.api.util.constant.Constants;
 import com.minecolonies.core.tileentities.TileEntityColonyBuilding;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -35,6 +40,11 @@ import static com.minecolonies.api.util.constant.TranslationConstants.WRONG_COLO
 public class DirectPlaceMessage extends AbstractServerPlayMessage
 {
     public static final PlayMessageType<?> TYPE = PlayMessageType.forServer(Constants.MOD_ID, "direct_place", DirectPlaceMessage::new);
+
+    /**
+     * How far from the position a player may be: block interaction range plus a margin, the window stays open while he moves.
+     */
+    private static final double REACH_MARGIN = 4.0;
 
     /**
      * The state to be placed..
@@ -96,8 +106,26 @@ public class DirectPlaceMessage extends AbstractServerPlayMessage
     protected void onExecute(final IPayloadContext ctxIn, final ServerPlayer player)
     {
         final Level world = player.level();
+        // The window is opened for a hut block in the player's hand, next to the block he clicked.
+        if (!(state.getBlock() instanceof AbstractBlockHut) || state.getBlock() instanceof IRSComponentBlock
+              || !(this.stack.getItem() instanceof final BlockItem blockItem) || blockItem.getBlock() != state.getBlock()
+              || !player.isWithinBlockInteractionRange(pos, REACH_MARGIN)
+              || !world.mayInteract(player, pos)
+              || !world.getBlockState(pos).canBeReplaced())
+        {
+            SoundUtils.playErrorSound(player, player.blockPosition());
+            return;
+        }
+
+        final int slot = InventoryUtils.findFirstSlotInItemHandlerWith(new InvWrapper(player.getInventory()), held -> ItemStack.isSameItemSameComponents(held, this.stack));
+        if (slot == -1)
+        {
+            SoundUtils.playErrorSound(player, player.blockPosition());
+            return;
+        }
+
+        final ItemStack stack = player.getInventory().getItem(slot).copyWithCount(1);
         final IColony colony = IColonyManager.getInstance().getColonyByPosFromWorld(world, pos);
-        InventoryUtils.reduceStackInItemHandler(new InvWrapper(player.getInventory()), stack);
 
         if ((colony == null && state.getBlock() == ModBlocks.blockHutTownHall) || (colony != null && colony.getPermissions().hasPermission(player, Action.MANAGE_HUTS)))
         {
@@ -108,23 +136,25 @@ public class DirectPlaceMessage extends AbstractServerPlayMessage
                 return;
             }
 
+            player.getInventory().removeItem(slot, 1);
             player.level().setBlockAndUpdate(pos, state);
             if (world.getBlockEntity(pos) instanceof final TileEntityColonyBuilding hut)
             {
-                hut.setStructurePack(StructurePacks.selectedPack);
+                final StructurePackMeta pack = StructurePacks.selectedPack;
+                hut.setStructurePack(pack);
 
-                ServerFutureProcessor.queueBlueprint(new ServerFutureProcessor.BlueprintProcessingData(StructurePacks.findBlueprintFuture(StructurePacks.selectedPack.getName(), blueprint -> blueprint.getBlockState(blueprint.getPrimaryBlockOffset()).getBlock() == state.getBlock()), world, (blueprint -> {
+                ServerFutureProcessor.queueBlueprint(new ServerFutureProcessor.BlueprintProcessingData(StructurePacks.findBlueprintFuture(pack.getName(), blueprint -> blueprint.getBlockState(blueprint.getPrimaryBlockOffset()).getBlock() == state.getBlock()), world, (blueprint -> {
                     if (blueprint == null)
                     {
                         return;
                     }
                     String fullPath = blueprint.getFilePath().toString();
-                    fullPath = fullPath.replace(StructurePacks.selectedPack.getPath().toString() + "/", "");
+                    fullPath = fullPath.replace(pack.getPath().toString() + "/", "");
                     hut.setBlueprintPath(fullPath + "/" + blueprint.getFileName().substring(0, blueprint.getFileName().length() - 1) + "1.blueprint");
                     state.getBlock().setPlacedBy(world, pos, state, player, stack);
 
                     final HutBlockData hutComponent = HutBlockData.readFromItemStack(stack);
-                    if (hutComponent != null)
+                    if (hutComponent != null && colony != null)
                     {
                         final IBuilding building = colony.getServerBuildingManager().getBuilding(pos);
                         if (building != null)
